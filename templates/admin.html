@@ -1,35 +1,65 @@
 {% extends "base.html" %}
-{% block title %}Demo &amp; Agent Audit Trail — {{ app_name }}{% endblock %}
+{% block title %}Demo &amp; Evidence Audit — {{ app_name }}{% endblock %}
 
 {% block content %}
-<section class="card" aria-labelledby="admin-heading">
-  <h1 id="admin-heading">Demo Controls &amp; Agent Audit Trail</h1>
-  <p>
-    Seed realistic lost and found reports with one click to observe IntakeAgent, MatcherAgent,
-    VerifierAgent, and NotifierAgent transitions in real time.
+<section class="desk-panel" aria-labelledby="admin-heading">
+  <p class="eyebrow">Live Evaluator Control Room</p>
+  <h1 id="admin-heading">Demo Pipeline &amp; Agent Audit Trail</h1>
+  <p class="hero-lead">
+    Run the live autonomous workflow to seed realistic lost &amp; found cases and watch IntakeAgent,
+    MatcherAgent, VerifierAgent, and NotifierAgent execute step by step.
   </p>
 
   {% if seeded_notice %}
-  <div class="banner banner-success" role="status" aria-live="polite">
-    Demo seed completed ({{ seeded_notice.replace("_", " ") }}). <a href="/">Browse items on Home</a>.
+  <div class="noir-alert noir-alert-teal" role="status" aria-live="polite">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <div>
+      Demo seed complete ({{ seeded_notice.replace("_", " ") }}).
+      <a href="/">Inspect Cases on Case Board</a>
+    </div>
   </div>
   {% endif %}
 
   <div class="btn-row">
+    <button type="button" id="run-live-demo-btn" class="btn btn-amber">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span>Run Live Demo</span>
+    </button>
+
     <form method="post" action="/admin/seed">
       <input type="hidden" name="reset" value="false">
-      <button type="submit" class="btn btn-primary">Load Demo Data</button>
+      <button type="submit" class="btn btn-desk-outline">Load Demo Data (No Reset)</button>
     </form>
+
     <form method="post" action="/admin/seed">
       <input type="hidden" name="reset" value="true">
-      <button type="submit" class="btn btn-secondary">Reset &amp; Reload Demo Data</button>
+      <button type="submit" class="btn btn-desk-outline">Reset &amp; Reload</button>
     </form>
-    <span class="badge">Items: {{ item_count }}</span>
-    <span class="badge">Matches: {{ match_count }}</span>
+  </div>
+
+  <p id="demo-live-status" class="field-hint muted-desk" aria-live="polite"></p>
+  <div id="demo-skeleton" class="skeleton-box" aria-hidden="true">
+    <div class="skeleton-line med"></div>
+    <div class="skeleton-line short"></div>
+  </div>
+
+  <div class="counter-strip">
+    <div class="counter-box">
+      <span class="counter-val">{{ item_count }}</span>
+      <span class="counter-label">Total Case Files</span>
+    </div>
+    <div class="counter-box">
+      <span class="counter-val">{{ match_count }}</span>
+      <span class="counter-label">Ranked Leads</span>
+    </div>
+    <div class="counter-box">
+      <span class="counter-val">{{ audit_events|length }}</span>
+      <span class="counter-label">Audit Events</span>
+    </div>
   </div>
 </section>
 
-<section class="card" aria-labelledby="audit-table-heading">
+<section class="paper-card case-folder" data-case-tab="AGENT AUDIT LEDGER" aria-labelledby="audit-table-heading">
   <h2 id="audit-table-heading">Persisted Agent State-Machine Audit Log</h2>
   {% if audit_events %}
   <div class="table-wrap">
@@ -39,8 +69,8 @@
           <th scope="col">Timestamp (UTC)</th>
           <th scope="col">Agent</th>
           <th scope="col">Entity</th>
-          <th scope="col">Transition</th>
-          <th scope="col">Summary</th>
+          <th scope="col">State Transition</th>
+          <th scope="col">Decision Summary</th>
         </tr>
       </thead>
       <tbody>
@@ -50,7 +80,7 @@
           <td><strong>{{ ev.agent_name }}</strong></td>
           <td>{{ ev.entity_type }}: <code>{{ ev.entity_id }}</code></td>
           <td>
-            <span class="badge">
+            <span class="stamp stamp-neutral">
               {{ ev.from_state.value if ev.from_state else "START" }} &#8594; {{ ev.to_state.value }}
             </span>
           </td>
@@ -61,7 +91,14 @@
     </table>
   </div>
   {% else %}
-  <p class="muted">No audit events recorded yet. Click <strong>Load Demo Data</strong> to begin.</p>
+  <div class="empty-state">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+      <path d="M14 2v6h6"/>
+    </svg>
+    <h3>No Audit Entries Yet</h3>
+    <p class="muted-paper">Click <strong>Run Live Demo</strong> above to generate an end-to-end agent audit trail.</p>
+  </div>
   {% endif %}
 </section>
 {% endblock %}

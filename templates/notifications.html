@@ -1,41 +1,61 @@
 {% extends "base.html" %}
-{% block title %}Notification Center — {{ app_name }}{% endblock %}
+{% block title %}Dispatches — {{ app_name }}{% endblock %}
 
 {% block content %}
-<section class="card" aria-labelledby="notif-heading">
-  <h1 id="notif-heading">Notification Center</h1>
-  <p class="muted">
-    Autonomous alerts from NotifierAgent (in-app + email provider interface). Contact details
-    remain masked until ownership verification succeeds.
+<section class="desk-panel" aria-labelledby="notif-heading">
+  <p class="eyebrow">NotifierAgent Wire</p>
+  <h1 id="notif-heading">Case Dispatches &amp; Alerts</h1>
+  <p class="muted-desk">
+    Autonomous updates from NotifierAgent (in-app + email provider interface). Contact details stay sealed until ownership verification succeeds.
   </p>
 
   {% if notifications %}
-  {% for n in notifications %}
-  <article class="card">
-    <p>
-      <span class="badge">{{ n.notification_type.value }}</span>
-      <span class="badge">{% if n.read %}Read{% else %}Unread{% endif %}</span>
-      <span class="muted">To: {{ n.recipient_masked }} | {{ n.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</span>
-    </p>
-    <h2>{{ n.title }}</h2>
-    <p>{{ n.message }}</p>
-    <div class="btn-row">
-      <a href="/matches/{{ n.match_id }}" class="btn btn-secondary">Open Match</a>
-      {% if n.notification_type.value in ["handover_proposed", "verification_passed", "handover_scheduled", "item_recovered"] %}
-      <a href="/handover/{{ n.match_id }}" class="btn btn-accent">Handover Page</a>
-      {% elif n.notification_type.value == "match_found" %}
-      <a href="/verify/{{ n.match_id }}" class="btn btn-primary">Verify Ownership</a>
-      {% endif %}
-      {% if not n.read %}
-      <form method="post" action="/notifications/{{ n.id }}/read">
-        <button type="submit" class="btn btn-secondary">Mark as Read</button>
-      </form>
-      {% endif %}
-    </div>
-  </article>
-  {% endfor %}
+  <div class="fade-stagger">
+    {% for n in notifications %}
+    <article class="paper-card case-folder" data-case-tab="DISPATCH #{{ n.id[:6] }}">
+      <div class="stamp-row">
+        <span class="stamp {% if 'passed' in n.notification_type.value or 'recovered' in n.notification_type.value %}stamp-found{% elif 'failed' in n.notification_type.value %}stamp-alert{% else %}stamp-neutral{% endif %}">
+          {{ n.notification_type.value.replace("_", " ") }}
+        </span>
+        <span class="stamp {% if n.read %}stamp-neutral{% else %}stamp-lost{% endif %}">
+          {% if n.read %}Read{% else %}Unread{% endif %}
+        </span>
+      </div>
+
+      <h2>{{ n.title }}</h2>
+      <p>{{ n.message }}</p>
+      <p class="field-hint">
+        Recipient: {{ n.recipient_masked }} &middot; {{ n.created_at.strftime("%Y-%m-%d %H:%M UTC") }}
+      </p>
+
+      <div class="btn-row">
+        <a href="/matches/{{ n.match_id }}" class="btn btn-paper-outline">Inspect Lead</a>
+        {% if n.notification_type.value in ["handover_proposed", "verification_passed", "handover_scheduled", "item_recovered"] %}
+        <a href="/handover/{{ n.match_id }}" class="btn btn-teal">Open Handover Desk</a>
+        {% elif n.notification_type.value == "match_found" %}
+        <a href="/verify/{{ n.match_id }}" class="btn btn-amber">Start Interrogation</a>
+        {% endif %}
+        {% if not n.read %}
+        <form method="post" action="/notifications/{{ n.id }}/read">
+          <button type="submit" class="btn btn-paper-outline">Mark Read</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
   {% else %}
-  <p class="muted">No notifications yet. Load demo data or submit a new report to trigger agent alerts.</p>
+  <div class="paper-card empty-state">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+    </svg>
+    <h2>No Dispatches on the Wire</h2>
+    <p class="muted-paper">
+      Load demo data or file a case to watch NotifierAgent generate real-time dispatches.
+    </p>
+    <a href="/admin" class="btn btn-amber">Go to Demo Desk</a>
+  </div>
   {% endif %}
 </section>
 {% endblock %}

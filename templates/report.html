@@ -1,112 +1,150 @@
 {% extends "base.html" %}
-{% block title %}Report Item — {{ app_name }}{% endblock %}
+{% block title %}File a Case — {{ app_name }}{% endblock %}
 
 {% block content %}
-<section class="card" aria-labelledby="report-heading">
-  <h1 id="report-heading">Report a Lost or Found Item</h1>
-  <p class="muted">
-    Fields marked with <span class="required-mark" aria-hidden="true">*</span> are required.
-    Uploaded photos have EXIF/GPS metadata automatically stripped before storage.
+<section class="paper-card case-folder" data-case-tab="NEW CASE DOSSIER" aria-labelledby="report-heading">
+  <p class="eyebrow">IntakeAgent Filing Desk</p>
+  <h1 id="report-heading">File a Lost or Found Case</h1>
+  <p class="muted-paper">
+    Complete the 3-step dossier below. Required fields carry <span class="required-mark" aria-hidden="true">*</span>.
+    Uploaded photos have EXIF &amp; GPS metadata stripped automatically before storage.
   </p>
 
   <div id="form-live-status" class="sr-only" aria-live="polite"></div>
 
   {% if errors %}
-  <div class="banner banner-danger" role="alert" aria-live="assertive">
-    <h2>Please fix the following issues</h2>
-    <ul>
-      {% for err in errors %}
-      <li>{{ err }}</li>
-      {% endfor %}
-    </ul>
+  <div class="noir-alert noir-alert-crimson" role="alert" aria-live="assertive">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div>
+      <h2>Please correct these case details</h2>
+      <ul>
+        {% for err in errors %}
+        <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
   </div>
   {% endif %}
 
-  <form method="post" action="/report" enctype="multipart/form-data">
-    <div class="form-group">
-      <label for="report_type">Report Type <span class="required-mark">*</span></label>
-      <select id="report_type" name="report_type" required aria-required="true">
-        <option value="lost" {% if (form_data.get("report_type") or selected_type) == "lost" %}selected{% endif %}>I Lost This Item</option>
-        <option value="found" {% if (form_data.get("report_type") or selected_type) == "found" %}selected{% endif %}>I Found This Item</option>
-      </select>
-    </div>
+  <ol class="wizard-steps" aria-label="Filing steps">
+    <li class="wizard-step-pill is-active" data-step-pill="1">1. What Happened</li>
+    <li class="wizard-step-pill" data-step-pill="2">2. Where &amp; When</li>
+    <li class="wizard-step-pill" data-step-pill="3">3. Photo &amp; Contact</li>
+  </ol>
 
-    <div class="form-group">
-      <label for="title">Item Title <span class="required-mark">*</span></label>
-      <input id="title" name="title" type="text" required aria-required="true" minlength="3" maxlength="120"
-             value="{{ form_data.get('title', '') }}" placeholder="e.g. Black Sony WH-1000XM5 Headphones">
-    </div>
-
-    <div class="form-group">
-      <label for="description">Detailed Description <span class="required-mark">*</span></label>
-      <textarea id="description" name="description" required aria-required="true" minlength="10" maxlength="2000"
-                placeholder="Include brand, color, condition, scratches, stickers, or inner contents (minimum 10 characters).">{{ form_data.get('description', '') }}</textarea>
-      <p class="field-hint">
-        For found items, private ownership details are automatically protected and never shown publicly.
-      </p>
-    </div>
-
-    <div class="form-group">
-      <label for="image">Item Photo (Optional: JPEG, PNG, or WebP, max 5 MB)</label>
-      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
-      <img id="image-preview" class="preview-img" alt="Preview of selected item photograph">
-    </div>
-
-    <div class="grid-2">
+  <form id="report-wizard-form" method="post" action="/report" enctype="multipart/form-data">
+    <!-- Step 1: What -->
+    <div class="wizard-panel" data-wizard-step="1">
+      <h2>Step 1: Item Description</h2>
       <div class="form-group">
-        <label for="timestamp">Date &amp; Time Lost/Found (UTC) <span class="required-mark">*</span></label>
-        <input id="timestamp" name="timestamp" type="datetime-local" required aria-required="true"
-               value="{{ form_data.get('timestamp', default_ts) }}">
+        <label for="report_type">Case Type <span class="required-mark">*</span></label>
+        <select id="report_type" name="report_type" required aria-required="true">
+          <option value="lost" {% if (form_data.get("report_type") or selected_type) == "lost" %}selected{% endif %}>I Lost This Item</option>
+          <option value="found" {% if (form_data.get("report_type") or selected_type) == "found" %}selected{% endif %}>I Found This Item</option>
+        </select>
       </div>
 
       <div class="form-group">
-        <label for="location_label">Location Name / Landmark <span class="required-mark">*</span></label>
-        <input id="location_label" name="location_label" type="text" required aria-required="true" minlength="2" maxlength="200"
-               value="{{ form_data.get('location_label', '') }}" placeholder="e.g. Civic Center Plaza Fountain">
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="form-group">
-        <label for="lat">Latitude (-90 to 90) <span class="required-mark">*</span></label>
-        <input id="lat" name="lat" type="number" step="any" min="-90" max="90" required aria-required="true"
-               value="{{ form_data.get('lat', '37.7793') }}">
+        <label for="title">Item Title <span class="required-mark">*</span></label>
+        <input id="title" name="title" type="text" required aria-required="true" minlength="3" maxlength="120"
+               value="{{ form_data.get('title', '') }}" placeholder="e.g. Black Sony WH-1000XM5 Headphones">
       </div>
 
       <div class="form-group">
-        <label for="lng">Longitude (-180 to 180) <span class="required-mark">*</span></label>
-        <input id="lng" name="lng" type="number" step="any" min="-180" max="180" required aria-required="true"
-               value="{{ form_data.get('lng', '-122.4192') }}">
+        <label for="description">Detailed Clues &amp; Description <span class="required-mark">*</span></label>
+        <textarea id="description" name="description" required aria-required="true" minlength="10" maxlength="2000"
+                  placeholder="Include brand, color, condition, scratches, stickers, or inner contents (minimum 10 characters).">{{ form_data.get('description', '') }}</textarea>
+        <p class="field-hint">
+          For found items, IntakeAgent seals private ownership clues automatically so they never appear publicly.
+        </p>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-amber" data-wizard-next>Next: Where &amp; When &#8594;</button>
+        <a href="/" class="btn btn-paper-outline">Cancel</a>
       </div>
     </div>
 
-    <div class="form-group">
-      <p class="field-hint">Quick accessible location presets (or use browser GPS):</p>
-      <div class="preset-bar">
-        <button type="button" class="preset-btn" data-preset-lat="37.7793" data-preset-lng="-122.4192" data-preset-label="Civic Center Plaza">Civic Center</button>
-        <button type="button" class="preset-btn" data-preset-lat="37.7929" data-preset-lng="-122.3970" data-preset-label="Embarcadero Station">Embarcadero</button>
-        <button type="button" class="preset-btn" data-preset-lat="37.7596" data-preset-lng="-122.4269" data-preset-label="Dolores Park">Dolores Park</button>
-        <button type="button" id="use-my-location" class="preset-btn">Use Browser Location</button>
-      </div>
-    </div>
+    <!-- Step 2: Where & When -->
+    <div class="wizard-panel" data-wizard-step="2">
+      <h2>Step 2: Location &amp; Timestamp</h2>
+      <div class="grid-12">
+        <div class="form-group col-6">
+          <label for="timestamp">Date &amp; Time (UTC) <span class="required-mark">*</span></label>
+          <input id="timestamp" name="timestamp" type="datetime-local" required aria-required="true"
+                 value="{{ form_data.get('timestamp', default_ts) }}">
+        </div>
 
-    <div class="grid-2">
+        <div class="form-group col-6">
+          <label for="location_label">Location Name or Landmark <span class="required-mark">*</span></label>
+          <input id="location_label" name="location_label" type="text" required aria-required="true" minlength="2" maxlength="200"
+                 value="{{ form_data.get('location_label', '') }}" placeholder="e.g. Civic Center Plaza Fountain">
+        </div>
+
+        <div class="form-group col-6">
+          <label for="lat">Latitude (-90 to 90) <span class="required-mark">*</span></label>
+          <input id="lat" name="lat" type="number" step="any" min="-90" max="90" required aria-required="true"
+                 value="{{ form_data.get('lat', '37.7793') }}">
+        </div>
+
+        <div class="form-group col-6">
+          <label for="lng">Longitude (-180 to 180) <span class="required-mark">*</span></label>
+          <input id="lng" name="lng" type="number" step="any" min="-180" max="180" required aria-required="true"
+                 value="{{ form_data.get('lng', '-122.4192') }}">
+        </div>
+      </div>
+
       <div class="form-group">
-        <label for="contact_name">Your Name <span class="required-mark">*</span></label>
-        <input id="contact_name" name="contact_name" type="text" required aria-required="true" minlength="2" maxlength="100"
-               value="{{ form_data.get('contact_name', '') }}" placeholder="Masked until verification passes">
+        <p class="field-hint">Quick accessible landmark presets or browser GPS:</p>
+        <div class="preset-bar">
+          <button type="button" class="preset-btn" data-preset-lat="37.7793" data-preset-lng="-122.4192" data-preset-label="Civic Center Plaza">Civic Center</button>
+          <button type="button" class="preset-btn" data-preset-lat="37.7929" data-preset-lng="-122.3970" data-preset-label="Embarcadero Station">Embarcadero</button>
+          <button type="button" class="preset-btn" data-preset-lat="37.7596" data-preset-lng="-122.4269" data-preset-label="Dolores Park">Dolores Park</button>
+          <button type="button" id="use-my-location" class="preset-btn">Use My Current Location</button>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="contact_email">Contact Email <span class="required-mark">*</span></label>
-        <input id="contact_email" name="contact_email" type="email" required aria-required="true"
-               value="{{ form_data.get('contact_email', '') }}" placeholder="you@example.com">
+      <div class="btn-row">
+        <button type="button" class="btn btn-paper-outline" data-wizard-prev>&#8592; Back</button>
+        <button type="button" class="btn btn-amber" data-wizard-next>Next: Photo &amp; Contact &#8594;</button>
       </div>
     </div>
 
-    <div class="btn-row">
-      <button type="submit" class="btn btn-primary">Submit Report &amp; Run AI Agents</button>
-      <a href="/" class="btn btn-secondary">Cancel</a>
+    <!-- Step 3: Photo & Contact -->
+    <div class="wizard-panel" data-wizard-step="3">
+      <h2>Step 3: Evidence Photo &amp; Contact</h2>
+      <div class="form-group">
+        <div id="image-dropzone" class="dropzone">
+          <label for="image">Evidence Photo (Optional: JPEG, PNG, or WebP, max 5 MB)</label>
+          <p class="field-hint">Drag and drop an image file here, or choose from your device.</p>
+          <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="image-preview" class="preview-img" alt="Preview of selected item photograph">
+        </div>
+      </div>
+
+      <div class="grid-12">
+        <div class="form-group col-6">
+          <label for="contact_name">Your Name <span class="required-mark">*</span></label>
+          <input id="contact_name" name="contact_name" type="text" required aria-required="true" minlength="2" maxlength="100"
+                 value="{{ form_data.get('contact_name', '') }}" placeholder="Masked until ownership passes">
+        </div>
+
+        <div class="form-group col-6">
+          <label for="contact_email">Contact Email <span class="required-mark">*</span></label>
+          <input id="contact_email" name="contact_email" type="email" required aria-required="true"
+                 value="{{ form_data.get('contact_email', '') }}" placeholder="detective@example.com">
+        </div>
+      </div>
+
+      <div id="report-skeleton" class="skeleton-box" aria-hidden="true">
+        <div class="skeleton-line med"></div>
+        <div class="skeleton-line short"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-paper-outline" data-wizard-prev>&#8592; Back</button>
+        <button type="submit" class="btn btn-amber">Submit Case File &amp; Launch Agents</button>
+      </div>
     </div>
   </form>
 </section>

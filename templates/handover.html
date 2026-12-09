@@ -1,20 +1,43 @@
 {% extends "base.html" %}
-{% block title %}Safe Handover — {{ app_name }}{% endblock %}
+{% block title %}Handover Desk — {{ app_name }}{% endblock %}
 
 {% block content %}
-<section class="card" aria-labelledby="handover-heading">
-  <p>
-    <span class="badge">Match {{ match.id }}</span>
-    <span class="badge">Status: {{ handover.status.value }}</span>
-  </p>
-  <h1 id="handover-heading">Safe Public Handover Coordination</h1>
-  <p>
-    Coordinating recovery for <strong>{{ match.found_item.title }}</strong>. Always meet in a
-    well-lit public place during daytime hours.
+<section class="paper-card case-folder {% if handover.status.value == 'RECOVERED' %}case-closed-hero{% endif %}"
+         data-case-tab="HANDOVER #{{ match.id[:6] }}"
+         aria-labelledby="handover-heading">
+  <div class="stamp-row">
+    <span class="stamp stamp-neutral">LEAD #{{ match.id[:6] }}</span>
+    <span class="stamp {% if handover.status.value == 'RECOVERED' %}stamp-closed{% else %}stamp-found{% endif %}">
+      {% if handover.status.value == "RECOVERED" %}CASE CLOSED{% else %}{{ handover.status.value }}{% endif %}
+    </span>
+  </div>
+
+  {% if handover.status.value == "RECOVERED" %}
+  <div class="confetti-strip" aria-hidden="true">
+    <span class="confetti-piece"></span>
+    <span class="confetti-piece"></span>
+    <span class="confetti-piece"></span>
+    <span class="confetti-piece"></span>
+    <span class="confetti-piece"></span>
+    <span class="confetti-piece"></span>
+    <span class="confetti-piece"></span>
+  </div>
+  {% endif %}
+
+  <h1 id="handover-heading">
+    {% if handover.status.value == "RECOVERED" %}
+    Case Closed &mdash; Item Recovered!
+    {% else %}
+    Safe Public Handover Desk
+    {% endif %}
+  </h1>
+
+  <p class="muted-paper">
+    Recovery coordination for <strong>{{ match.found_item.title }}</strong>. Meet only in well-lit public places during daytime hours.
   </p>
 
   {% if errors %}
-  <div class="banner banner-danger" role="alert" aria-live="assertive">
+  <div class="noir-alert noir-alert-crimson" role="alert" aria-live="assertive">
     <ul>
       {% for err in errors %}
       <li>{{ err }}</li>
@@ -24,26 +47,33 @@
   {% endif %}
 
   {% if handover.status.value == "RECOVERED" %}
-  <div class="banner banner-success" role="status">
-    <h2>Item Successfully Recovered</h2>
-    <p>
-      Handover completed at <strong>{{ handover.agreed_location }}</strong>
-      ({{ handover.agreed_slot }}).
-    </p>
+  <div class="noir-alert noir-alert-teal" role="status">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <div>
+      <h2>Recovery Confirmed</h2>
+      <p>
+        Handover completed at <strong>{{ handover.agreed_location }}</strong>
+        ({{ handover.agreed_slot }}). Both case files are now sealed as RECOVERED.
+      </p>
+      <p><a href="/" class="btn btn-teal">Return to Case Board</a></p>
+    </div>
   </div>
   {% elif handover.status.value == "HANDOVER_SCHEDULED" %}
-  <div class="banner banner-info" role="status">
-    <h2>Handover Scheduled</h2>
-    <p><strong>Location:</strong> {{ handover.agreed_location }}</p>
-    <p><strong>Time Slot:</strong> {{ handover.agreed_slot }}</p>
+  <div class="noir-alert noir-alert-teal" role="status">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <div>
+      <h2>Handover Scheduled</h2>
+      <p><strong>Public Meetup Spot:</strong> {{ handover.agreed_location }}</p>
+      <p><strong>Agreed Time Slot:</strong> {{ handover.agreed_slot }}</p>
+    </div>
   </div>
   <form method="post" action="/handover/{{ match.id }}/recover">
-    <button type="submit" class="btn btn-accent">Confirm Item Marked RECOVERED</button>
+    <button type="submit" class="btn btn-teal">Confirm Item Handed Over (Mark RECOVERED)</button>
   </form>
   {% else %}
   <form method="post" action="/handover/{{ match.id }}">
     <div class="form-group">
-      <label for="agreed_location">Choose Safe Public Location <span class="required-mark">*</span></label>
+      <label for="agreed_location">Select Safe Public Meetup Location <span class="required-mark">*</span></label>
       <select id="agreed_location" name="agreed_location" required aria-required="true">
         {% for loc in handover.suggested_locations %}
         <option value="{{ loc }}">{{ loc }}</option>
@@ -52,7 +82,7 @@
     </div>
 
     <div class="form-group">
-      <label for="agreed_slot">Choose Public Meetup Time Slot <span class="required-mark">*</span></label>
+      <label for="agreed_slot">Select Public Time Slot <span class="required-mark">*</span></label>
       <select id="agreed_slot" name="agreed_slot" required aria-required="true">
         {% for slot in handover.suggested_slots %}
         <option value="{{ slot }}">{{ slot }}</option>
@@ -60,7 +90,7 @@
       </select>
     </div>
 
-    <button type="submit" class="btn btn-primary">Confirm Handover Schedule</button>
+    <button type="submit" class="btn btn-amber">Lock In Safe Handover</button>
   </form>
   {% endif %}
 </section>

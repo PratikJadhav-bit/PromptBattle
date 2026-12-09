@@ -1,69 +1,104 @@
 {% extends "base.html" %}
-{% block title %}Ownership Verification — {{ app_name }}{% endblock %}
+{% block title %}Interrogation — Lead #{{ match.id[:6] }} — {{ app_name }}{% endblock %}
 
 {% block content %}
-<section class="card" aria-labelledby="verify-heading">
-  <p>
-    <span class="badge">Match {{ match.id }}</span>
-    <span class="badge">Attempts remaining: {{ challenge.attempts_remaining }} / {{ challenge.max_attempts }}</span>
-  </p>
-  <h1 id="verify-heading">Ownership Verification Challenge</h1>
-  <p>
-    Answer these 3 questions generated from private details of
-    <strong>{{ match.found_item.title }}</strong>. Questions are phrased to avoid leaking the
-    answers, and contact information stays masked until verification passes.
+<section class="paper-card case-folder" data-case-tab="INTERROGATION ROOM" aria-labelledby="verify-heading">
+  <div class="stamp-row">
+    <span class="stamp stamp-neutral">LEAD #{{ match.id[:6] }}</span>
+    <div class="attempts-dots" aria-label="Attempts remaining: {{ challenge.attempts_remaining }} of {{ challenge.max_attempts }}">
+      {% for i in range(challenge.max_attempts) %}
+        <span class="attempt-dot {% if i < challenge.attempts_remaining %}is-remaining{% else %}is-used{% endif %}" aria-hidden="true"></span>
+      {% endfor %}
+      <span class="field-hint">{{ challenge.attempts_remaining }} of {{ challenge.max_attempts }} attempts left</span>
+    </div>
+  </div>
+
+  <h1 id="verify-heading">Ownership Verification Check</h1>
+  <p class="muted-paper">
+    To protect everyone's privacy, VerifierAgent prepared three brief questions about
+    <strong>{{ match.found_item.title }}</strong>. Take your time — only share details an owner would recognize.
   </p>
 
   {% if errors %}
-  <div class="banner banner-danger" role="alert" aria-live="assertive">
-    <h2>Submission Error</h2>
-    <ul>
-      {% for err in errors %}
-      <li>{{ err }}</li>
-      {% endfor %}
-    </ul>
+  <div class="noir-alert noir-alert-crimson" role="alert" aria-live="assertive">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div>
+      <h2>Please review your response</h2>
+      <ul>
+        {% for err in errors %}
+        <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
   </div>
   {% endif %}
 
   {% if result %}
-  <div class="banner {% if result.passed %}banner-success{% else %}banner-danger{% endif %}" role="status" aria-live="polite">
-    <h2>{% if result.passed %}Verification Passed{% else %}Verification Did Not Pass{% endif %}</h2>
-    <p>Confidence: {{ (result.confidence * 100)|round(0)|int }}% — {{ result.reasoning }}</p>
-    {% if result.passed %}
-    <p><strong>Finder Contact Unlocked:</strong> {{ result.revealed_finder_contact }}</p>
-    <p><a href="/handover/{{ match.id }}" class="btn btn-accent">Schedule Safe Public Handover</a></p>
-    {% elif result.locked_out %}
-    <p><strong>Claim Locked:</strong> Maximum attempts reached.</p>
-    {% else %}
-    <p>Attempts remaining: {{ result.attempts_remaining }}</p>
-    {% endif %}
+  <div class="noir-alert {% if result.passed %}noir-alert-teal{% else %}noir-alert-crimson{% endif %}" role="status" aria-live="polite">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      {% if result.passed %}
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+      {% else %}
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      {% endif %}
+    </svg>
+    <div>
+      <h2>{% if result.passed %}Ownership Verified{% else %}Not Quite Enough Match Yet{% endif %}</h2>
+      <p>Confidence: {{ (result.confidence * 100)|round(0)|int }}% &mdash; {{ result.reasoning }}</p>
+      {% if result.passed %}
+      <p><strong>Finder Contact Unsealed:</strong> {{ result.revealed_finder_contact }}</p>
+      <p><a href="/handover/{{ match.id }}" class="btn btn-teal">Proceed to Safe Handover</a></p>
+      {% elif result.locked_out %}
+      <p><strong>Case Sealed:</strong> Maximum verification attempts reached. Contact stays protected.</p>
+      {% else %}
+      <p>Remaining attempts: {{ result.attempts_remaining }}</p>
+      {% endif %}
+    </div>
   </div>
   {% endif %}
 
   {% if not challenge.locked_out and not challenge.passed %}
-  <form method="post" action="/verify/{{ match.id }}">
-    <div class="form-group">
-      <label for="claimant_contact">Your Contact Email <span class="required-mark">*</span></label>
-      <input id="claimant_contact" name="claimant_contact" type="email" required aria-required="true"
-             placeholder="owner@example.com">
+  <div class="form-group">
+    <div class="score-bar-head">
+      <span id="interrogation-step-label">Prompt 1 of 4</span>
+      <span class="muted-paper">Step-by-step verification</span>
     </div>
+    <progress id="interrogation-progress" class="score-progress" value="1" max="4"></progress>
+  </div>
 
+  <form id="interrogation-form" method="post" action="/verify/{{ match.id }}">
     {% for q in challenge.questions %}
-    <div class="form-group">
-      <label for="answer_{{ q.index }}">Question {{ q.index + 1 }}: {{ q.question }} <span class="required-mark">*</span></label>
+    <div class="form-group" data-question-step="{{ q.index }}">
+      <label for="answer_{{ q.index }}">
+        Clue Question {{ q.index + 1 }} of {{ challenge.questions|length }}: {{ q.question }}
+        <span class="required-mark">*</span>
+      </label>
       <textarea id="answer_{{ q.index }}" name="answer_{{ q.index }}" required aria-required="true" maxlength="500"
-                placeholder="Provide specific details only the owner would know..."></textarea>
+                placeholder="Describe any distinguishing details, contents, or markings..."></textarea>
+      <p class="field-hint">Specific details help VerifierAgent confirm ownership accurately.</p>
+      <div class="btn-row">
+        {% if q.index > 0 %}
+        <button type="button" class="btn btn-paper-outline" data-q-prev>&#8592; Previous Clue</button>
+        {% endif %}
+        <button type="button" class="btn btn-amber" data-q-next>Next Clue &#8594;</button>
+      </div>
     </div>
     {% endfor %}
 
-    <div class="btn-row">
-      <button type="submit" class="btn btn-primary">Submit Verification Answers</button>
-      <a href="/matches/{{ match.id }}" class="btn btn-secondary">Back to Match</a>
+    <div class="form-group" data-question-step="3">
+      <label for="claimant_contact">Your Contact Email for Handover Coordination <span class="required-mark">*</span></label>
+      <input id="claimant_contact" name="claimant_contact" type="email" required aria-required="true"
+             placeholder="owner@example.com">
+      <p class="field-hint">Only revealed to the finder if your answers pass verification.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-paper-outline" data-q-prev>&#8592; Back to Questions</button>
+        <button type="submit" class="btn btn-amber">Submit Verification Dossier</button>
+      </div>
     </div>
   </form>
   {% elif challenge.passed %}
   <div class="btn-row">
-    <a href="/handover/{{ match.id }}" class="btn btn-accent">Go to Handover Scheduling</a>
+    <a href="/handover/{{ match.id }}" class="btn btn-teal">Open Safe Handover Desk</a>
   </div>
   {% endif %}
 </section>

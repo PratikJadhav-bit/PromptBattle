@@ -1,90 +1,159 @@
 {% extends "base.html" %}
-{% block title %}{{ app_name }} — AI Lost &amp; Found Recovery{% endblock %}
+{% block title %}{{ app_name }} — Detective Case Board{% endblock %}
 
 {% block content %}
-<section class="card" aria-labelledby="hero-heading">
-  <h1 id="hero-heading">AI-Powered Lost &amp; Found Detective</h1>
-  <p>
-    Report a lost or found item with a photo, description, time, and location. Our autonomous
-    multi-agent workflow extracts structured clues, ranks potential matches, verifies true
-    ownership with non-leaking questions, and coordinates a safe public handover.
+<section class="desk-panel hero-panel" aria-labelledby="hero-heading">
+  <p class="eyebrow">Autonomous Recovery Desk</p>
+  <h1 id="hero-heading">Every Lost Item Leaves a Trail. Our AI Agents Follow It.</h1>
+  <p class="hero-lead">
+    File a lost or found case in under a minute. Intake, Matcher, Verifier, and Notifier agents
+    investigate clues, protect private details, and coordinate safe public handovers.
   </p>
+
   <div class="btn-row">
-    <a href="/report?type=lost" class="btn btn-primary">I Lost Something</a>
-    <a href="/report?type=found" class="btn btn-accent">I Found Something</a>
+    <a href="/report?type=lost" class="btn btn-amber">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <span>I Lost Something</span>
+    </a>
+    <a href="/report?type=found" class="btn btn-teal">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span>I Found Something</span>
+    </a>
     <form method="post" action="/admin/seed">
       <input type="hidden" name="reset" value="false">
-      <button type="submit" class="btn btn-secondary">Load Demo Data</button>
+      <button type="submit" class="btn btn-desk-outline">Load Demo Data</button>
     </form>
     {% if unread_count > 0 %}
-    <a href="/notifications" class="btn btn-secondary">
-      Notifications ({{ unread_count }} unread)
+    <a href="/notifications" class="btn btn-desk-outline">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>
+      <span>Dispatches ({{ unread_count }} unread)</span>
     </a>
     {% endif %}
   </div>
+
+  <div class="counter-strip" aria-label="Live investigation metrics">
+    <div class="counter-box">
+      <span id="counter-open" class="counter-val">{{ found_items|length }}</span>
+      <span class="counter-label">Cases Open</span>
+    </div>
+    <div class="counter-box">
+      <span id="counter-leads" class="counter-val">{{ recent_matches|length }}</span>
+      <span class="counter-label">Leads Generated</span>
+    </div>
+    <div class="counter-box">
+      <span id="counter-recovered" class="counter-val">{{ recent_matches|selectattr("status.value", "equalto", "RECOVERED")|list|length }}</span>
+      <span class="counter-label">Items Recovered</span>
+    </div>
+  </div>
 </section>
 
-<section class="card" aria-labelledby="browse-heading">
-  <h2 id="browse-heading">Browse Found Items (Public Details Only)</h2>
+<section class="desk-panel" aria-labelledby="browse-heading">
+  <div class="stamp-row">
+    <div>
+      <p class="eyebrow">Public Evidence Locker</p>
+      <h2 id="browse-heading">Browse Found Case Files</h2>
+    </div>
+  </div>
+
   <form method="get" action="/" class="form-group">
-    <label for="search-q">Search found items by keyword, brand, color, or location</label>
+    <label for="search-q">Search public case files by item, brand, color, or landmark</label>
     <div class="btn-row">
-      <input id="search-q" name="q" type="search" value="{{ search_query }}" placeholder="e.g. Sony headphones, Patagonia, Civic Center">
-      <button type="submit" class="btn btn-primary">Search</button>
+      <input id="search-q" name="q" type="search" value="{{ search_query }}" placeholder="e.g. Sony WH-1000XM5, Patagonia, Civic Center">
+      <button type="submit" class="btn btn-amber">Search Files</button>
       {% if search_query %}
-      <a href="/" class="btn btn-secondary">Clear</a>
+      <a href="/" class="btn btn-desk-outline">Clear Filter</a>
       {% endif %}
     </div>
   </form>
 
   {% if found_items %}
-  <div class="grid-3">
+  <div class="cards-grid fade-stagger">
     {% for item in found_items %}
-    <article class="card">
+    {% set state_val = item.workflow_state.value %}
+    {% if state_val == "RECOVERED" %}
+      {% set stamp_label = "CLOSED" %}
+    {% elif state_val == "VERIFICATION_PENDING" %}
+      {% set stamp_label = "VERIFYING" %}
+    {% elif state_val in ["CANDIDATES_FOUND", "NOTIFIED", "HANDOVER_SCHEDULED"] %}
+      {% set stamp_label = "LEAD FOUND" %}
+    {% else %}
+      {% set stamp_label = "REPORTED" %}
+    {% endif %}
+    <article class="paper-card case-folder" data-case-tab="CASE #{{ item.id[:6] }}">
+      <div class="stamp-row">
+        <span class="stamp stamp-found">FOUND</span>
+        <span class="stamp {% if stamp_label == 'CLOSED' %}stamp-closed{% else %}stamp-neutral{% endif %}">
+          {{ stamp_label }}
+        </span>
+      </div>
+
       {% if item.image_url %}
-      <img class="item-thumb" src="{{ item.image_url }}" alt="{{ item.attributes.ai_alt_text }}">
+      <img class="item-thumb" src="{{ item.image_url }}" alt="{{ item.attributes.ai_alt_text }}" loading="lazy">
       {% endif %}
-      <p>
-        <span class="badge badge-found">FOUND</span>
-        <span class="badge">{{ item.workflow_state.value }}</span>
-      </p>
+
       <h3><a href="/items/{{ item.id }}">{{ item.title }}</a></h3>
-      <p class="muted">{{ item.location.label }}</p>
+      <p class="muted-paper">{{ item.location.label }}</p>
       <p>{{ item.description[:140] }}{% if item.description|length > 140 %}...{% endif %}</p>
       <p class="field-hint">
         Category: {{ item.attributes.category.value.replace("_", " ") }}
-        {% if item.attributes.brand %} | Brand: {{ item.attributes.brand }}{% endif %}
+        {% if item.attributes.brand %} &middot; Brand: {{ item.attributes.brand }}{% endif %}
       </p>
-      <a href="/items/{{ item.id }}" class="btn btn-secondary">Inspect &amp; Match</a>
+      <a href="/items/{{ item.id }}" class="btn btn-paper-outline">Open Case File</a>
     </article>
     {% endfor %}
   </div>
   {% else %}
-  <p class="muted">
-    No found items reported yet. Click <strong>Load Demo Data</strong> above to seed realistic
-    lost &amp; found items and watch autonomous matching work immediately.
-  </p>
+  <div class="paper-card empty-state">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+      <circle cx="12" cy="13" r="2.5"/>
+      <path d="m15.5 16.5-1.7-1.7"/>
+    </svg>
+    <h3>The Case Cabinet Is Empty</h3>
+    <p class="muted-paper">
+      No found items have been filed yet. Click <strong>Load Demo Data</strong> above to seed
+      realistic lost &amp; found cases and watch autonomous matching generate leads.
+    </p>
+  </div>
   {% endif %}
 </section>
 
 {% if recent_matches %}
-<section class="card" aria-labelledby="matches-heading">
-  <h2 id="matches-heading">Recent Autonomous Matches</h2>
-  <div class="grid-2">
+<section class="desk-panel" aria-labelledby="matches-heading">
+  <p class="eyebrow">Active Leads</p>
+  <h2 id="matches-heading">Recent Autonomous Leads</h2>
+  <div class="cards-grid-2 fade-stagger">
     {% for m in recent_matches %}
-    <article class="card">
-      <p>
-        <span class="badge">{{ (m.score_breakdown.total_score * 100)|round(0)|int }}% Match</span>
-        <span class="badge">{{ m.status.value }}</span>
-      </p>
-      <h3>{{ m.lost_item.title }} &#8596; {{ m.found_item.title }}</h3>
-      <p>{{ m.explanation }}</p>
+    {% set pct = (m.score_breakdown.total_score * 100)|round(0)|int %}
+    <article class="paper-card case-folder" data-case-tab="LEAD #{{ m.id[:6] }}">
+      <div class="stamp-row">
+        <span class="stamp stamp-found">LEAD FOUND</span>
+        <span class="stamp stamp-neutral">{{ m.status.value }}</span>
+      </div>
+
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 96 96" role="img" aria-label="Match confidence {{ pct }} percent">
+          <circle class="gauge-track" cx="48" cy="48" r="38"></circle>
+          <circle class="gauge-arc" cx="48" cy="48" r="38" data-gauge-pct="{{ pct }}"></circle>
+          <text class="gauge-text" x="48" y="54" text-anchor="middle">{{ pct }}%</text>
+        </svg>
+        <div>
+          <h3>{{ m.lost_item.title }} &#8596; {{ m.found_item.title }}</h3>
+          <p class="muted-paper">{{ m.score_breakdown.distance_km }} km apart</p>
+        </div>
+      </div>
+
+      <blockquote class="detective-note">
+        <span class="detective-note-label">Detective's Note</span>
+        {{ m.explanation }}
+      </blockquote>
+
       <div class="btn-row">
-        <a href="/matches/{{ m.id }}" class="btn btn-secondary">View Score Breakdown</a>
+        <a href="/matches/{{ m.id }}" class="btn btn-paper-outline">View Score Breakdown</a>
         {% if m.status.value == "VERIFICATION_PENDING" %}
-        <a href="/verify/{{ m.id }}" class="btn btn-primary">Verify Ownership</a>
+        <a href="/verify/{{ m.id }}" class="btn btn-amber">Start Interrogation</a>
         {% elif m.status.value in ["NOTIFIED", "HANDOVER_SCHEDULED", "RECOVERED"] %}
-        <a href="/handover/{{ m.id }}" class="btn btn-accent">Handover Status</a>
+        <a href="/handover/{{ m.id }}" class="btn btn-teal">Handover Status</a>
         {% endif %}
       </div>
     </article>

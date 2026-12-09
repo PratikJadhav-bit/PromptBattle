@@ -1,25 +1,41 @@
 {% extends "base.html" %}
-{% block title %}{{ item.title }} — {{ app_name }}{% endblock %}
+{% block title %}{{ item.title }} — Case File — {{ app_name }}{% endblock %}
 
 {% block content %}
-<section class="card" aria-labelledby="item-title">
-  <p>
-    <span class="badge {% if item.report_type.value == 'lost' %}badge-lost{% else %}badge-found{% endif %}">
+{% set state_val = item.workflow_state.value %}
+{% if state_val == "RECOVERED" %}
+  {% set stamp_label = "CLOSED" %}
+{% elif state_val == "VERIFICATION_PENDING" %}
+  {% set stamp_label = "VERIFYING" %}
+{% elif state_val in ["CANDIDATES_FOUND", "NOTIFIED", "HANDOVER_SCHEDULED"] %}
+  {% set stamp_label = "LEAD FOUND" %}
+{% else %}
+  {% set stamp_label = "REPORTED" %}
+{% endif %}
+
+<section class="paper-card case-folder" data-case-tab="CASE #{{ item.id[:6] }}" aria-labelledby="item-title">
+  <div class="stamp-row">
+    <span class="stamp {% if item.report_type.value == 'lost' %}stamp-lost{% else %}stamp-found{% endif %}">
       {{ item.report_type.value|upper }}
     </span>
-    <span class="badge">State: {{ item.workflow_state.value }}</span>
-  </p>
+    <span class="stamp {% if stamp_label == 'CLOSED' %}stamp-closed{% else %}stamp-neutral{% endif %}">
+      {{ stamp_label }} ({{ state_val }})
+    </span>
+  </div>
+
   <h1 id="item-title">{{ item.title }}</h1>
 
   {% if item.image_url %}
-  <p><img class="item-hero-img" src="{{ item.image_url }}" alt="{{ item.attributes.ai_alt_text }}"></p>
+  <p>
+    <img class="item-hero-img" src="{{ item.image_url }}" alt="{{ item.attributes.ai_alt_text }}" loading="lazy">
+  </p>
   {% endif %}
 
   <p>{{ item.description }}</p>
 
-  <h2>Extracted Attributes &amp; Metadata</h2>
-  <div class="grid-2">
-    <div>
+  <div class="grid-12">
+    <div class="col-6">
+      <h2>Extracted Case Clues</h2>
       <ul>
         <li><strong>Category:</strong> {{ item.attributes.category.value.replace("_", " ") }}</li>
         <li><strong>Brand:</strong> {{ item.attributes.brand or "Not specified" }}</li>
@@ -27,65 +43,104 @@
         <li><strong>Material:</strong> {{ item.attributes.material or "Not specified" }}</li>
       </ul>
     </div>
-    <div>
+    <div class="col-6">
+      <h2>Filed Coordinates &amp; Contact</h2>
       <ul>
         <li><strong>Location:</strong> {{ item.location.label }} ({{ item.location.lat|round(4) }}, {{ item.location.lng|round(4) }})</li>
         <li><strong>Reported Time:</strong> {{ item.timestamp.strftime("%Y-%m-%d %H:%M UTC") }}</li>
-        <li><strong>Contact (Masked):</strong> {{ item.masked_contact }}</li>
+        <li><strong>Sealed Contact:</strong> {{ item.masked_contact }}</li>
         <li><strong>Distinguishing Marks:</strong> {{ item.attributes.distinguishing_marks|join("; ") if item.attributes.distinguishing_marks else "None listed publicly" }}</li>
       </ul>
     </div>
   </div>
 </section>
 
-<section class="card" aria-labelledby="item-matches-heading">
-  <h2 id="item-matches-heading">Autonomous Candidate Matches ({{ matches|length }})</h2>
+<section class="desk-panel" aria-labelledby="item-matches-heading">
+  <p class="eyebrow">MatcherAgent Findings</p>
+  <h2 id="item-matches-heading">Autonomous Leads ({{ matches|length }})</h2>
+
   {% if matches %}
-  <div class="grid-2">
+  <div class="cards-grid-2 fade-stagger">
     {% for m in matches %}
-    <article class="card">
-      <p>
-        <span class="badge">{{ (m.score_breakdown.total_score * 100)|round(0)|int }}% Total Score</span>
-        <span class="badge">{{ m.status.value }}</span>
-      </p>
-      <h3>
-        {% if item.report_type.value == "lost" %}
-        <a href="/matches/{{ m.id }}">{{ m.found_item.title }}</a>
-        {% else %}
-        <a href="/matches/{{ m.id }}">{{ m.lost_item.title }}</a>
-        {% endif %}
-      </h3>
-      <p>{{ m.explanation }}</p>
+    {% set pct = (m.score_breakdown.total_score * 100)|round(0)|int %}
+    <article class="paper-card case-folder" data-case-tab="LEAD #{{ m.id[:6] }}">
+      <div class="stamp-row">
+        <span class="stamp stamp-found">LEAD FOUND</span>
+        <span class="stamp stamp-neutral">{{ m.status.value }}</span>
+      </div>
+
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 96 96" role="img" aria-label="Match confidence {{ pct }} percent">
+          <circle class="gauge-track" cx="48" cy="48" r="38"></circle>
+          <circle class="gauge-arc" cx="48" cy="48" r="38" data-gauge-pct="{{ pct }}"></circle>
+          <text class="gauge-text" x="48" y="54" text-anchor="middle">{{ pct }}%</text>
+        </svg>
+        <div>
+          <h3>
+            {% if item.report_type.value == "lost" %}
+            <a href="/matches/{{ m.id }}">{{ m.found_item.title }}</a>
+            {% else %}
+            <a href="/matches/{{ m.id }}">{{ m.lost_item.title }}</a>
+            {% endif %}
+          </h3>
+          <p class="muted-paper">{{ m.score_breakdown.distance_km }} km away</p>
+        </div>
+      </div>
+
+      <blockquote class="detective-note">
+        <span class="detective-note-label">Detective's Note</span>
+        {{ m.explanation }}
+      </blockquote>
+
       <div class="btn-row">
-        <a href="/matches/{{ m.id }}" class="btn btn-secondary">Score Breakdown</a>
+        <a href="/matches/{{ m.id }}" class="btn btn-paper-outline">Inspect Lead</a>
         {% if m.status.value == "VERIFICATION_PENDING" %}
-        <a href="/verify/{{ m.id }}" class="btn btn-primary">Verify Ownership</a>
+        <a href="/verify/{{ m.id }}" class="btn btn-amber">Begin Interrogation</a>
         {% elif m.status.value in ["NOTIFIED", "HANDOVER_SCHEDULED", "RECOVERED"] %}
-        <a href="/handover/{{ m.id }}" class="btn btn-accent">Handover</a>
+        <a href="/handover/{{ m.id }}" class="btn btn-teal">Handover Desk</a>
         {% endif %}
       </div>
     </article>
     {% endfor %}
   </div>
   {% else %}
-  <p class="muted">
-    No candidate matches above threshold yet. The autonomous MatcherAgent runs automatically
-    whenever opposite-type reports arrive. Refresh in a moment or load demo data.
-  </p>
+  <div class="paper-card empty-state">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+    </svg>
+    <h3>No Leads Crossed Threshold Yet</h3>
+    <p class="muted-paper">
+      MatcherAgent runs automatically whenever opposite-type cases arrive. Check back shortly or load demo data.
+    </p>
+  </div>
   {% endif %}
 </section>
 
 {% if audit_events %}
-<section class="card" aria-labelledby="item-audit-heading">
-  <h2 id="item-audit-heading">Agent Audit Trail</h2>
-  <ul>
+<section class="paper-card case-folder" data-case-tab="EVIDENCE TRAIL" aria-labelledby="item-audit-heading">
+  <h2 id="item-audit-heading">Case Evidence Trail</h2>
+  <ol class="evidence-trail">
     {% for ev in audit_events %}
-    <li>
-      <strong>{{ ev.agent_name }}</strong> [{{ ev.to_state.value }}]: {{ ev.summary }}
-      <span class="muted">({{ ev.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC") }})</span>
+    <li class="evidence-step">
+      <span class="evidence-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          {% if "Intake" in ev.agent_name %}
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>
+          {% elif "Matcher" in ev.agent_name %}
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          {% elif "Verifier" in ev.agent_name %}
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+          {% else %}
+          <polyline points="20 6 9 17 4 12"/>
+          {% endif %}
+        </svg>
+      </span>
+      <p><strong>{{ ev.agent_name }}</strong> &middot; <span class="stamp stamp-neutral">{{ ev.to_state.value }}</span></p>
+      <p>{{ ev.summary }}</p>
+      <p class="evidence-meta">{{ ev.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC") }}</p>
     </li>
     {% endfor %}
-  </ul>
+  </ol>
 </section>
 {% endif %}
 {% endblock %}
