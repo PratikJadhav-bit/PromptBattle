@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="item-title">
+  <p>
+    <span class="badge {% if item.report_type.value == 'lost' %}badge-lost{% else %}badge-found{% endif %}">
+      {{ item.report_type.value|upper }}
+    </span>
+    <span class="badge">State: {{ item.workflow_state.value }}</span>
+  </p>
+  <h1 id="item-title">{{ item.title }}</h1>
+
+  {% if item.image_url %}
+  <p><img class="item-hero-img" src="{{ item.image_url }}" alt="{{ item.attributes.ai_alt_text }}"></p>
+  {% endif %}
+
+  <p>{{ item.description }}</p>
+
+  <h2>Extracted Attributes &amp; Metadata</h2>
+  <div class="grid-2">
+    <div>
+      <ul>
+        <li><strong>Category:</strong> {{ item.attributes.category.value.replace("_", " ") }}</li>
+        <li><strong>Brand:</strong> {{ item.attributes.brand or "Not specified" }}</li>
+        <li><strong>Colors:</strong> {{ item.attributes.colors|join(", ") if item.attributes.colors else "Not specified" }}</li>
+        <li><strong>Material:</strong> {{ item.attributes.material or "Not specified" }}</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><strong>Location:</strong> {{ item.location.label }} ({{ item.location.lat|round(4) }}, {{ item.location.lng|round(4) }})</li>
+        <li><strong>Reported Time:</strong> {{ item.timestamp.strftime("%Y-%m-%d %H:%M UTC") }}</li>
+        <li><strong>Contact (Masked):</strong> {{ item.masked_contact }}</li>
+        <li><strong>Distinguishing Marks:</strong> {{ item.attributes.distinguishing_marks|join("; ") if item.attributes.distinguishing_marks else "None listed publicly" }}</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="item-matches-heading">
+  <h2 id="item-matches-heading">Autonomous Candidate Matches ({{ matches|length }})</h2>
+  {% if matches %}
+  <div class="grid-2">
+    {% for m in matches %}
+    <article class="card">
+      <p>
+        <span class="badge">{{ (m.score_breakdown.total_score * 100)|round(0)|int }}% Total Score</span>
+        <span class="badge">{{ m.status.value }}</span>
+      </p>
+      <h3>
+        {% if item.report_type.value == "lost" %}
+        <a href="/matches/{{ m.id }}">{{ m.found_item.title }}</a>
+        {% else %}
+        <a href="/matches/{{ m.id }}">{{ m.lost_item.title }}</a>
+        {% endif %}
+      </h3>
+      <p>{{ m.explanation }}</p>
+      <div class="btn-row">
+        <a href="/matches/{{ m.id }}" class="btn btn-secondary">Score Breakdown</a>
+        {% if m.status.value == "VERIFICATION_PENDING" %}
+        <a href="/verify/{{ m.id }}" class="btn btn-primary">Verify Ownership</a>
+        {% elif m.status.value in ["NOTIFIED", "HANDOVER_SCHEDULED", "RECOVERED"] %}
+        <a href="/handover/{{ m.id }}" class="btn btn-accent">Handover</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">
+    No candidate matches above threshold yet. The autonomous MatcherAgent runs automatically
+    whenever opposite-type reports arrive. Refresh in a moment or load demo data.
+  </p>
+  {% endif %}
+</section>
+
+{% if audit_events %}
+<section class="card" aria-labelledby="item-audit-heading">
+  <h2 id="item-audit-heading">Agent Audit Trail</h2>
+  <ul>
+    {% for ev in audit_events %}
+    <li>
+      <strong>{{ ev.agent_name }}</strong> [{{ ev.to_state.value }}]: {{ ev.summary }}
+      <span class="muted">({{ ev.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC") }})</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

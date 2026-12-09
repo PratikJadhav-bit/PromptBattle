@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" aria-label="{{ app_name }} Home">
+        <span aria-hidden="true">&#128269;</span>
+        <span>{{ app_name }}</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Browse</a></li>
+          <li><a class="nav-link" href="/report?type=lost" {% if request.url.path == "/report" and request.query_params.get("type") != "found" %}aria-current="page"{% endif %}>Report Lost</a></li>
+          <li><a class="nav-link" href="/report?type=found" {% if request.url.path == "/report" and request.query_params.get("type") == "found" %}aria-current="page"{% endif %}>Report Found</a></li>
+          <li><a class="nav-link" href="/notifications" {% if request.url.path == "/notifications" %}aria-current="page"{% endif %}>Notifications</a></li>
+          <li><a class="nav-link" href="/admin" {% if request.url.path == "/admin" %}aria-current="page"{% endif %}>Demo &amp; Audit</a></li>
+          <li><a class="nav-link" href="/docs">API Docs</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    {% if fallback_active %}
+    <div class="banner banner-warning" role="status" aria-live="polite">
+      <strong>Fallback Matcher Active:</strong>
+      {{ fallback_reason or "Gemini API unavailable; using deterministic text-similarity and heuristic verification." }}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>{{ app_name }}</strong> — Agentic Lost &amp; Found Recovery (Intake, Matcher, Verifier &amp; Handover Orchestration).
+        Contacts stay masked until ownership verification passes.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

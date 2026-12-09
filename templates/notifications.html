@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Notification Center — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="notif-heading">
+  <h1 id="notif-heading">Notification Center</h1>
+  <p class="muted">
+    Autonomous alerts from NotifierAgent (in-app + email provider interface). Contact details
+    remain masked until ownership verification succeeds.
+  </p>
+
+  {% if notifications %}
+  {% for n in notifications %}
+  <article class="card">
+    <p>
+      <span class="badge">{{ n.notification_type.value }}</span>
+      <span class="badge">{% if n.read %}Read{% else %}Unread{% endif %}</span>
+      <span class="muted">To: {{ n.recipient_masked }} | {{ n.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</span>
+    </p>
+    <h2>{{ n.title }}</h2>
+    <p>{{ n.message }}</p>
+    <div class="btn-row">
+      <a href="/matches/{{ n.match_id }}" class="btn btn-secondary">Open Match</a>
+      {% if n.notification_type.value in ["handover_proposed", "verification_passed", "handover_scheduled", "item_recovered"] %}
+      <a href="/handover/{{ n.match_id }}" class="btn btn-accent">Handover Page</a>
+      {% elif n.notification_type.value == "match_found" %}
+      <a href="/verify/{{ n.match_id }}" class="btn btn-primary">Verify Ownership</a>
+      {% endif %}
+      {% if not n.read %}
+      <form method="post" action="/notifications/{{ n.id }}/read">
+        <button type="submit" class="btn btn-secondary">Mark as Read</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+  {% else %}
+  <p class="muted">No notifications yet. Load demo data or submit a new report to trigger agent alerts.</p>
+  {% endif %}
+</section>
+{% endblock %}

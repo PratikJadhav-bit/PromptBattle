@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Demo &amp; Agent Audit Trail — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="admin-heading">
+  <h1 id="admin-heading">Demo Controls &amp; Agent Audit Trail</h1>
+  <p>
+    Seed realistic lost and found reports with one click to observe IntakeAgent, MatcherAgent,
+    VerifierAgent, and NotifierAgent transitions in real time.
+  </p>
+
+  {% if seeded_notice %}
+  <div class="banner banner-success" role="status" aria-live="polite">
+    Demo seed completed ({{ seeded_notice.replace("_", " ") }}). <a href="/">Browse items on Home</a>.
+  </div>
+  {% endif %}
+
+  <div class="btn-row">
+    <form method="post" action="/admin/seed">
+      <input type="hidden" name="reset" value="false">
+      <button type="submit" class="btn btn-primary">Load Demo Data</button>
+    </form>
+    <form method="post" action="/admin/seed">
+      <input type="hidden" name="reset" value="true">
+      <button type="submit" class="btn btn-secondary">Reset &amp; Reload Demo Data</button>
+    </form>
+    <span class="badge">Items: {{ item_count }}</span>
+    <span class="badge">Matches: {{ match_count }}</span>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="audit-table-heading">
+  <h2 id="audit-table-heading">Persisted Agent State-Machine Audit Log</h2>
+  {% if audit_events %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Timestamp (UTC)</th>
+          <th scope="col">Agent</th>
+          <th scope="col">Entity</th>
+          <th scope="col">Transition</th>
+          <th scope="col">Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in audit_events %}
+        <tr>
+          <td>{{ ev.timestamp.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+          <td><strong>{{ ev.agent_name }}</strong></td>
+          <td>{{ ev.entity_type }}: <code>{{ ev.entity_id }}</code></td>
+          <td>
+            <span class="badge">
+              {{ ev.from_state.value if ev.from_state else "START" }} &#8594; {{ ev.to_state.value }}
+            </span>
+          </td>
+          <td>{{ ev.summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No audit events recorded yet. Click <strong>Load Demo Data</strong> to begin.</p>
+  {% endif %}
+</section>
+{% endblock %}

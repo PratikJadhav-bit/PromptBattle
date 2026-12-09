@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — AI Lost &amp; Found Recovery{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="hero-heading">
+  <h1 id="hero-heading">AI-Powered Lost &amp; Found Detective</h1>
+  <p>
+    Report a lost or found item with a photo, description, time, and location. Our autonomous
+    multi-agent workflow extracts structured clues, ranks potential matches, verifies true
+    ownership with non-leaking questions, and coordinates a safe public handover.
+  </p>
+  <div class="btn-row">
+    <a href="/report?type=lost" class="btn btn-primary">I Lost Something</a>
+    <a href="/report?type=found" class="btn btn-accent">I Found Something</a>
+    <form method="post" action="/admin/seed">
+      <input type="hidden" name="reset" value="false">
+      <button type="submit" class="btn btn-secondary">Load Demo Data</button>
+    </form>
+    {% if unread_count > 0 %}
+    <a href="/notifications" class="btn btn-secondary">
+      Notifications ({{ unread_count }} unread)
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card" aria-labelledby="browse-heading">
+  <h2 id="browse-heading">Browse Found Items (Public Details Only)</h2>
+  <form method="get" action="/" class="form-group">
+    <label for="search-q">Search found items by keyword, brand, color, or location</label>
+    <div class="btn-row">
+      <input id="search-q" name="q" type="search" value="{{ search_query }}" placeholder="e.g. Sony headphones, Patagonia, Civic Center">
+      <button type="submit" class="btn btn-primary">Search</button>
+      {% if search_query %}
+      <a href="/" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if found_items %}
+  <div class="grid-3">
+    {% for item in found_items %}
+    <article class="card">
+      {% if item.image_url %}
+      <img class="item-thumb" src="{{ item.image_url }}" alt="{{ item.attributes.ai_alt_text }}">
+      {% endif %}
+      <p>
+        <span class="badge badge-found">FOUND</span>
+        <span class="badge">{{ item.workflow_state.value }}</span>
+      </p>
+      <h3><a href="/items/{{ item.id }}">{{ item.title }}</a></h3>
+      <p class="muted">{{ item.location.label }}</p>
+      <p>{{ item.description[:140] }}{% if item.description|length > 140 %}...{% endif %}</p>
+      <p class="field-hint">
+        Category: {{ item.attributes.category.value.replace("_", " ") }}
+        {% if item.attributes.brand %} | Brand: {{ item.attributes.brand }}{% endif %}
+      </p>
+      <a href="/items/{{ item.id }}" class="btn btn-secondary">Inspect &amp; Match</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">
+    No found items reported yet. Click <strong>Load Demo Data</strong> above to seed realistic
+    lost &amp; found items and watch autonomous matching work immediately.
+  </p>
+  {% endif %}
+</section>
+
+{% if recent_matches %}
+<section class="card" aria-labelledby="matches-heading">
+  <h2 id="matches-heading">Recent Autonomous Matches</h2>
+  <div class="grid-2">
+    {% for m in recent_matches %}
+    <article class="card">
+      <p>
+        <span class="badge">{{ (m.score_breakdown.total_score * 100)|round(0)|int }}% Match</span>
+        <span class="badge">{{ m.status.value }}</span>
+      </p>
+      <h3>{{ m.lost_item.title }} &#8596; {{ m.found_item.title }}</h3>
+      <p>{{ m.explanation }}</p>
+      <div class="btn-row">
+        <a href="/matches/{{ m.id }}" class="btn btn-secondary">View Score Breakdown</a>
+        {% if m.status.value == "VERIFICATION_PENDING" %}
+        <a href="/verify/{{ m.id }}" class="btn btn-primary">Verify Ownership</a>
+        {% elif m.status.value in ["NOTIFIED", "HANDOVER_SCHEDULED", "RECOVERED"] %}
+        <a href="/handover/{{ m.id }}" class="btn btn-accent">Handover Status</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

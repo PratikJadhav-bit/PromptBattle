@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Safe Handover — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="handover-heading">
+  <p>
+    <span class="badge">Match {{ match.id }}</span>
+    <span class="badge">Status: {{ handover.status.value }}</span>
+  </p>
+  <h1 id="handover-heading">Safe Public Handover Coordination</h1>
+  <p>
+    Coordinating recovery for <strong>{{ match.found_item.title }}</strong>. Always meet in a
+    well-lit public place during daytime hours.
+  </p>
+
+  {% if errors %}
+  <div class="banner banner-danger" role="alert" aria-live="assertive">
+    <ul>
+      {% for err in errors %}
+      <li>{{ err }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if handover.status.value == "RECOVERED" %}
+  <div class="banner banner-success" role="status">
+    <h2>Item Successfully Recovered</h2>
+    <p>
+      Handover completed at <strong>{{ handover.agreed_location }}</strong>
+      ({{ handover.agreed_slot }}).
+    </p>
+  </div>
+  {% elif handover.status.value == "HANDOVER_SCHEDULED" %}
+  <div class="banner banner-info" role="status">
+    <h2>Handover Scheduled</h2>
+    <p><strong>Location:</strong> {{ handover.agreed_location }}</p>
+    <p><strong>Time Slot:</strong> {{ handover.agreed_slot }}</p>
+  </div>
+  <form method="post" action="/handover/{{ match.id }}/recover">
+    <button type="submit" class="btn btn-accent">Confirm Item Marked RECOVERED</button>
+  </form>
+  {% else %}
+  <form method="post" action="/handover/{{ match.id }}">
+    <div class="form-group">
+      <label for="agreed_location">Choose Safe Public Location <span class="required-mark">*</span></label>
+      <select id="agreed_location" name="agreed_location" required aria-required="true">
+        {% for loc in handover.suggested_locations %}
+        <option value="{{ loc }}">{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="agreed_slot">Choose Public Meetup Time Slot <span class="required-mark">*</span></label>
+      <select id="agreed_slot" name="agreed_slot" required aria-required="true">
+        {% for slot in handover.suggested_slots %}
+        <option value="{{ slot }}">{{ slot }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Confirm Handover Schedule</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

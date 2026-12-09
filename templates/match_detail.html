@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Match {{ match.id }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="match-heading">
+  <p>
+    <span class="badge">{{ (match.score_breakdown.total_score * 100)|round(1) }}% Match Confidence</span>
+    <span class="badge">Status: {{ match.status.value }}</span>
+  </p>
+  <h1 id="match-heading">Candidate Match Analysis</h1>
+  <p><strong>Agent Explanation:</strong> {{ match.explanation }}</p>
+
+  <div class="grid-2">
+    <article class="card">
+      <h2>Lost Report</h2>
+      <h3><a href="/items/{{ match.lost_item.id }}">{{ match.lost_item.title }}</a></h3>
+      <p>{{ match.lost_item.description }}</p>
+      <p class="muted">{{ match.lost_item.location.label }} | {{ match.lost_item.masked_contact }}</p>
+    </article>
+    <article class="card">
+      <h2>Found Report</h2>
+      <h3><a href="/items/{{ match.found_item.id }}">{{ match.found_item.title }}</a></h3>
+      <p>{{ match.found_item.description }}</p>
+      <p class="muted">{{ match.found_item.location.label }} | {{ match.found_item.masked_contact }}</p>
+    </article>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="breakdown-heading">
+  <h2 id="breakdown-heading">Multi-Signal Score Breakdown</h2>
+
+  {% set signals = [
+    ("Semantic Embedding Similarity", match.score_breakdown.embedding_similarity),
+    ("Structured Attribute Overlap", match.score_breakdown.attribute_overlap),
+    ("Image-Derived Attribute Agreement", match.score_breakdown.image_attribute_agreement),
+    ("Temporal Proximity", match.score_breakdown.time_proximity),
+    ("Geographic Proximity (" ~ match.score_breakdown.distance_km ~ " km)", match.score_breakdown.distance_proximity)
+  ] %}
+
+  {% for label, score in signals %}
+  {% set pct = (score * 100)|round(1) %}
+  <div class="meter-row">
+    <div class="meter-label">
+      <span>{{ label }}</span>
+      <span>{{ pct }}%</span>
+    </div>
+    <div class="meter-track" role="progressbar" aria-label="{{ label }}" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="meter-fill" style="width: {{ pct }}%;"></div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="btn-row">
+    {% if match.status.value == "VERIFICATION_PENDING" %}
+    <a href="/verify/{{ match.id }}" class="btn btn-primary">Start Ownership Verification</a>
+    {% elif match.status.value in ["NOTIFIED", "HANDOVER_SCHEDULED", "RECOVERED"] %}
+    <a href="/handover/{{ match.id }}" class="btn btn-accent">Proceed to Safe Handover</a>
+    {% elif match.status.value == "REJECTED" %}
+    <p class="banner banner-danger" role="status">Verification locked after maximum attempts.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if audit_events %}
+<section class="card" aria-labelledby="match-audit-heading">
+  <h2 id="match-audit-heading">Match Workflow Audit Trail</h2>
+  <ul>
+    {% for ev in audit_events %}
+    <li>
+      <strong>{{ ev.agent_name }}</strong>: {{ ev.from_state.value if ev.from_state else "START" }} &#8594; {{ ev.to_state.value }} — {{ ev.summary }}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

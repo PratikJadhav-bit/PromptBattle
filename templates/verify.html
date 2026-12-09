@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Ownership Verification — {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="verify-heading">
+  <p>
+    <span class="badge">Match {{ match.id }}</span>
+    <span class="badge">Attempts remaining: {{ challenge.attempts_remaining }} / {{ challenge.max_attempts }}</span>
+  </p>
+  <h1 id="verify-heading">Ownership Verification Challenge</h1>
+  <p>
+    Answer these 3 questions generated from private details of
+    <strong>{{ match.found_item.title }}</strong>. Questions are phrased to avoid leaking the
+    answers, and contact information stays masked until verification passes.
+  </p>
+
+  {% if errors %}
+  <div class="banner banner-danger" role="alert" aria-live="assertive">
+    <h2>Submission Error</h2>
+    <ul>
+      {% for err in errors %}
+      <li>{{ err }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if result %}
+  <div class="banner {% if result.passed %}banner-success{% else %}banner-danger{% endif %}" role="status" aria-live="polite">
+    <h2>{% if result.passed %}Verification Passed{% else %}Verification Did Not Pass{% endif %}</h2>
+    <p>Confidence: {{ (result.confidence * 100)|round(0)|int }}% — {{ result.reasoning }}</p>
+    {% if result.passed %}
+    <p><strong>Finder Contact Unlocked:</strong> {{ result.revealed_finder_contact }}</p>
+    <p><a href="/handover/{{ match.id }}" class="btn btn-accent">Schedule Safe Public Handover</a></p>
+    {% elif result.locked_out %}
+    <p><strong>Claim Locked:</strong> Maximum attempts reached.</p>
+    {% else %}
+    <p>Attempts remaining: {{ result.attempts_remaining }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if not challenge.locked_out and not challenge.passed %}
+  <form method="post" action="/verify/{{ match.id }}">
+    <div class="form-group">
+      <label for="claimant_contact">Your Contact Email <span class="required-mark">*</span></label>
+      <input id="claimant_contact" name="claimant_contact" type="email" required aria-required="true"
+             placeholder="owner@example.com">
+    </div>
+
+    {% for q in challenge.questions %}
+    <div class="form-group">
+      <label for="answer_{{ q.index }}">Question {{ q.index + 1 }}: {{ q.question }} <span class="required-mark">*</span></label>
+      <textarea id="answer_{{ q.index }}" name="answer_{{ q.index }}" required aria-required="true" maxlength="500"
+                placeholder="Provide specific details only the owner would know..."></textarea>
+    </div>
+    {% endfor %}
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Submit Verification Answers</button>
+      <a href="/matches/{{ match.id }}" class="btn btn-secondary">Back to Match</a>
+    </div>
+  </form>
+  {% elif challenge.passed %}
+  <div class="btn-row">
+    <a href="/handover/{{ match.id }}" class="btn btn-accent">Go to Handover Scheduling</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
