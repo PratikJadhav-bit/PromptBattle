@@ -334,21 +334,25 @@ function initDemoRunner() {
       "IntakeAgent is extracting visual & text attributes...",
       "MatcherAgent is comparing opposite-type candidates by embedding, time, and Haversine distance...",
       "VerifierAgent is preparing non-leaking ownership questions...",
-      "NotifierAgent is dispatching masked alerts...",
+      "NotifierAgent is dispatching masked alerts and awaiting response...",
     ];
+    let idx = 0;
+    statusLine.textContent = steps[0];
+    const ticker = window.setInterval(() => {
+      idx = Math.min(steps.length - 1, idx + 1);
+      statusLine.textContent = steps[idx];
+    }, 900);
 
     try {
-      for (const msg of steps) {
-        statusLine.textContent = msg;
-        await new Promise((r) => window.setTimeout(r, 320));
-      }
       const res = await fetch("/api/v1/demo/seed?reset=true", { method: "POST" });
+      window.clearInterval(ticker);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       statusLine.textContent = data.message || "Demo pipeline complete!";
       showToast(data.message || "Live demo complete.");
-      window.setTimeout(() => window.location.reload(), 650);
+      window.setTimeout(() => window.location.reload(), 500);
     } catch {
+      window.clearInterval(ticker);
       statusLine.textContent = "Could not run live demo via API; try the standard reload button.";
       btn.disabled = false;
       if (skeleton) skeleton.classList.remove("is-visible");

@@ -5,12 +5,16 @@
 <section class="paper-card case-folder" data-case-tab="INTERROGATION ROOM" aria-labelledby="verify-heading">
   <div class="stamp-row">
     <span class="stamp stamp-neutral">LEAD #{{ match.id[:6] }}</span>
+    {% if challenge.passed %}
+    <span class="stamp stamp-found">OWNERSHIP VERIFIED</span>
+    {% else %}
     <div class="attempts-dots" aria-label="Attempts remaining: {{ challenge.attempts_remaining }} of {{ challenge.max_attempts }}">
       {% for i in range(challenge.max_attempts) %}
         <span class="attempt-dot {% if i < challenge.attempts_remaining %}is-remaining{% else %}is-used{% endif %}" aria-hidden="true"></span>
       {% endfor %}
       <span class="field-hint">{{ challenge.attempts_remaining }} of {{ challenge.max_attempts }} attempts left</span>
     </div>
+    {% endif %}
   </div>
 
   <h1 id="verify-heading">Ownership Verification Check</h1>
@@ -96,7 +100,7 @@
       </div>
     </div>
   </form>
-  {% elif challenge.passed %}
+  {% elif challenge.passed and not result %}
   <div class="btn-row">
     <a href="/handover/{{ match.id }}" class="btn btn-teal">Open Safe Handover Desk</a>
   </div>

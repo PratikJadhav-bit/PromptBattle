@@ -64,9 +64,9 @@
   <div class="score-bar-row">
     <div class="score-bar-head">
       <label for="bar-{{ loop.index }}">{{ label }}</label>
-      <span>{{ pct }}%</span>
+      <span aria-hidden="true">{{ pct }}%</span>
     </div>
-    <progress id="bar-{{ loop.index }}" class="score-progress" value="{{ pct }}" max="100">{{ pct }}%</progress>
+    <progress id="bar-{{ loop.index }}" class="score-progress" value="{{ pct }}" max="100"></progress>
   </div>
   {% endfor %}
 

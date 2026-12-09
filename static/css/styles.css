@@ -362,8 +362,24 @@ h3 {
   font-weight: 700;
 }
 
-.paper-card a.btn {
-  color: inherit;
+.paper-card a.btn-amber,
+a.btn-amber {
+  color: var(--amber-ink);
+}
+
+.paper-card a.btn-teal,
+a.btn-teal {
+  color: #FFFFFF;
+}
+
+.paper-card a.btn-paper-outline,
+a.btn-paper-outline {
+  color: var(--text-paper);
+}
+
+.paper-card a.btn-desk-outline,
+a.btn-desk-outline {
+  color: var(--text-desk);
 }
 
 .case-folder {
@@ -953,7 +969,6 @@ label {
 /* ---------------- Case Closed Celebration ---------------- */
 .case-closed-hero {
   position: relative;
-  overflow: hidden;
   border: 2px solid var(--teal-on-paper);
 }
 
@@ -1133,6 +1148,14 @@ th {
 
   .wizard-steps {
     grid-template-columns: 1fr;
+  }
+
+  .main-shell {
+    padding-bottom: 5.5rem;
+  }
+
+  .site-footer {
+    padding-bottom: 5.5rem;
   }
 }
 
