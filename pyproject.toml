@@ -40,6 +40,7 @@ exclude = ["^\\.venv/"]
 
 [[tool.mypy.overrides]]
 module = [
+    "google",
     "google.cloud.*",
     "google.genai.*",
     "PIL.*",
