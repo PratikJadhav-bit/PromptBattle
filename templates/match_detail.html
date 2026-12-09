@@ -31,6 +31,18 @@
     {{ match.explanation }}
   </blockquote>
 
+  <div class="clue-pills" aria-label="Matched clue highlights">
+    <span class="clue-pill">Category: {{ match.found_item.attributes.category.value.replace("_", " ") }}</span>
+    {% if match.found_item.attributes.brand %}
+    <span class="clue-pill">Brand: {{ match.found_item.attributes.brand }}</span>
+    {% endif %}
+    {% if match.found_item.attributes.colors %}
+    <span class="clue-pill">Colors: {{ match.found_item.attributes.colors|join(", ") }}</span>
+    {% endif %}
+    <span class="clue-pill">{{ match.score_breakdown.distance_km }} km apart</span>
+    <span class="clue-pill">{{ match.score_breakdown.time_gap_hours }} h gap</span>
+  </div>
+
   <div class="grid-12">
     <article class="paper-card col-6">
       <span class="stamp stamp-lost">LOST FILE</span>

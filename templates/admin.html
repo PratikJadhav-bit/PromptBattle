@@ -43,6 +43,45 @@
     <div class="skeleton-line short"></div>
   </div>
 
+  <ol class="pipeline-strip" aria-label="Live agent pipeline stages">
+    <li class="pipeline-node" data-pipeline-node="1">
+      <span class="pipeline-badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+      </span>
+      <div>
+        <span class="pipeline-title">1. IntakeAgent</span>
+        <span class="pipeline-sub">Attributes &amp; facts</span>
+      </div>
+    </li>
+    <li class="pipeline-node" data-pipeline-node="2">
+      <span class="pipeline-badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
+      <div>
+        <span class="pipeline-title">2. MatcherAgent</span>
+        <span class="pipeline-sub">Weighted lead scoring</span>
+      </div>
+    </li>
+    <li class="pipeline-node" data-pipeline-node="3">
+      <span class="pipeline-badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+      </span>
+      <div>
+        <span class="pipeline-title">3. VerifierAgent</span>
+        <span class="pipeline-sub">3 private questions</span>
+      </div>
+    </li>
+    <li class="pipeline-node" data-pipeline-node="4">
+      <span class="pipeline-badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+      <div>
+        <span class="pipeline-title">4. NotifierAgent</span>
+        <span class="pipeline-sub">Masked alerts</span>
+      </div>
+    </li>
+  </ol>
+
   <div class="counter-strip">
     <div class="counter-box">
       <span class="counter-val">{{ item_count }}</span>

@@ -71,6 +71,21 @@
     <button type="submit" class="btn btn-teal">Confirm Item Handed Over (Mark RECOVERED)</button>
   </form>
   {% else %}
+  <ul class="safety-checklist" aria-label="Safe public exchange checklist">
+    <li>
+      <input id="chk-daylight" type="checkbox">
+      <label for="chk-daylight">Meet in a staffed, well-lit public landmark during daytime.</label>
+    </li>
+    <li>
+      <input id="chk-inspect" type="checkbox">
+      <label for="chk-inspect">Inspect the item together before confirming handover.</label>
+    </li>
+    <li>
+      <input id="chk-seal" type="checkbox">
+      <label for="chk-seal">Mark the case RECOVERED once both parties confirm return.</label>
+    </li>
+  </ul>
+
   <form method="post" action="/handover/{{ match.id }}">
     <div class="form-group">
       <label for="agreed_location">Select Safe Public Meetup Location <span class="required-mark">*</span></label>

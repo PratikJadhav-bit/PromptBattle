@@ -2,11 +2,15 @@
 document.addEventListener("DOMContentLoaded", () => {
   initMobileNav();
   initLiveCounters();
+  initCaseFilters();
   initGauges();
   initReportWizard();
   initInterrogationWizard();
   initDemoRunner();
 });
+
+const prefersReducedMotion = () =>
+  window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------------- Accessible Toast Helper ---------------- */
 function showToast(message) {
@@ -48,6 +52,24 @@ function initMobileNav() {
   });
 }
 
+function animateCounter(el, target) {
+  if (prefersReducedMotion()) {
+    el.textContent = String(target);
+    return;
+  }
+  const start = Number(el.textContent) || 0;
+  if (start === target) return;
+  const duration = 380;
+  const t0 = performance.now();
+  function frame(now) {
+    const progress = Math.min(1, (now - t0) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = String(Math.round(start + (target - start) * eased));
+    if (progress < 1) window.requestAnimationFrame(frame);
+  }
+  window.requestAnimationFrame(frame);
+}
+
 /* ---------------- Live Case Counter Strip on Home ---------------- */
 function initLiveCounters() {
   const openEl = document.getElementById("counter-open");
@@ -63,13 +85,43 @@ function initLiveCounters() {
       if (!Array.isArray(items) || !Array.isArray(matches)) return;
       const openCases = items.filter((i) => i.workflow_state !== "RECOVERED").length;
       const recovered = matches.filter((m) => m.status === "RECOVERED").length;
-      openEl.textContent = String(openCases);
-      leadsEl.textContent = String(matches.length);
-      recoveredEl.textContent = String(recovered);
+      animateCounter(openEl, openCases);
+      animateCounter(leadsEl, matches.length);
+      animateCounter(recoveredEl, recovered);
     })
     .catch(() => {
       // Keep server-rendered fallback counts silently
     });
+}
+
+/* ---------------- Case Board Filter Chips ---------------- */
+function initCaseFilters() {
+  const chips = Array.from(document.querySelectorAll("[data-filter-state]"));
+  const cards = Array.from(document.querySelectorAll("[data-case-status]"));
+  const live = document.getElementById("filter-live-status");
+  if (chips.length === 0 || cards.length === 0) return;
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const target = chip.getAttribute("data-filter-state") || "all";
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+
+      let visible = 0;
+      cards.forEach((card) => {
+        const status = card.getAttribute("data-case-status") || "";
+        const show =
+          target === "all" ||
+          (target === "active" && status !== "CLOSED") ||
+          (target === "closed" && status === "CLOSED");
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      if (live) {
+        live.textContent = `Showing ${visible} case file(s).`;
+      }
+    });
+  });
 }
 
 /* ---------------- Animated SVG Circular Match Gauges ---------------- */
@@ -231,11 +283,25 @@ function initReportWizard() {
     });
   }
 
-  // Location presets & GPS
+  // Location presets & GPS + live coordinate summary
   const presetButtons = document.querySelectorAll("[data-preset-lat]");
   const latInput = document.getElementById("lat");
   const lngInput = document.getElementById("lng");
   const labelInput = document.getElementById("location_label");
+  const coordPreview = document.getElementById("coord-preview-pill");
+
+  function syncCoordPreview() {
+    if (!coordPreview || !latInput || !lngInput) return;
+    const lbl = labelInput && labelInput.value.trim() ? labelInput.value.trim() : "Custom pin";
+    const la = Number(latInput.value || 0).toFixed(4);
+    const ln = Number(lngInput.value || 0).toFixed(4);
+    coordPreview.textContent = `${lbl} · ${la}, ${ln}`;
+  }
+
+  [latInput, lngInput, labelInput].forEach((el) => {
+    if (el) el.addEventListener("input", syncCoordPreview);
+  });
+  syncCoordPreview();
 
   presetButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -243,6 +309,7 @@ function initReportWizard() {
         latInput.value = btn.getAttribute("data-preset-lat") || "";
         lngInput.value = btn.getAttribute("data-preset-lng") || "";
         labelInput.value = btn.getAttribute("data-preset-label") || "";
+        syncCoordPreview();
         showToast(`Location set to ${labelInput.value}.`);
       }
     });
@@ -256,6 +323,7 @@ function initReportWizard() {
         (pos) => {
           latInput.value = pos.coords.latitude.toFixed(4);
           lngInput.value = pos.coords.longitude.toFixed(4);
+          syncCoordPreview();
           showToast("Coordinates captured from browser location.");
         },
         () => {
@@ -324,7 +392,16 @@ function initDemoRunner() {
   const btn = document.getElementById("run-live-demo-btn");
   const statusLine = document.getElementById("demo-live-status");
   const skeleton = document.getElementById("demo-skeleton");
+  const pipelineNodes = Array.from(document.querySelectorAll("[data-pipeline-node]"));
   if (!btn || !statusLine) return;
+
+  function highlightPipeline(stepIndex) {
+    pipelineNodes.forEach((node) => {
+      const n = Number(node.getAttribute("data-pipeline-node"));
+      node.classList.toggle("is-done", n < stepIndex);
+      node.classList.toggle("is-active", n === stepIndex);
+    });
+  }
 
   btn.addEventListener("click", async () => {
     btn.disabled = true;
@@ -338,9 +415,11 @@ function initDemoRunner() {
     ];
     let idx = 0;
     statusLine.textContent = steps[0];
+    highlightPipeline(1);
     const ticker = window.setInterval(() => {
       idx = Math.min(steps.length - 1, idx + 1);
       statusLine.textContent = steps[idx];
+      highlightPipeline(idx + 1);
     }, 900);
 
     try {
@@ -348,11 +427,13 @@ function initDemoRunner() {
       window.clearInterval(ticker);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      highlightPipeline(5);
       statusLine.textContent = data.message || "Demo pipeline complete!";
       showToast(data.message || "Live demo complete.");
-      window.setTimeout(() => window.location.reload(), 500);
+      window.setTimeout(() => window.location.reload(), 550);
     } catch {
       window.clearInterval(ticker);
+      highlightPipeline(0);
       statusLine.textContent = "Could not run live demo via API; try the standard reload button.";
       btn.disabled = false;
       if (skeleton) skeleton.classList.remove("is-visible");

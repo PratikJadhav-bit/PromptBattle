@@ -45,6 +45,45 @@
       <span class="counter-label">Items Recovered</span>
     </div>
   </div>
+
+  <ol class="pipeline-strip" aria-label="4-agent autonomous recovery pipeline">
+    <li class="pipeline-node is-done">
+      <span class="pipeline-badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+      </span>
+      <div>
+        <span class="pipeline-title">1. IntakeAgent</span>
+        <span class="pipeline-sub">EXIF strip &amp; clues</span>
+      </div>
+    </li>
+    <li class="pipeline-node is-done">
+      <span class="pipeline-badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
+      <div>
+        <span class="pipeline-title">2. MatcherAgent</span>
+        <span class="pipeline-sub">Multi-signal scoring</span>
+      </div>
+    </li>
+    <li class="pipeline-node is-done">
+      <span class="pipeline-badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+      </span>
+      <div>
+        <span class="pipeline-title">3. VerifierAgent</span>
+        <span class="pipeline-sub">Non-leaking check</span>
+      </div>
+    </li>
+    <li class="pipeline-node is-done">
+      <span class="pipeline-badge" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+      <div>
+        <span class="pipeline-title">4. NotifierAgent</span>
+        <span class="pipeline-sub">Safe handover</span>
+      </div>
+    </li>
+  </ol>
 </section>
 
 <section class="desk-panel" aria-labelledby="browse-heading">
@@ -67,6 +106,13 @@
   </form>
 
   {% if found_items %}
+  <div class="filter-chips" role="group" aria-label="Filter case files by status">
+    <button type="button" class="filter-chip" data-filter-state="all" aria-pressed="true">All Cases</button>
+    <button type="button" class="filter-chip" data-filter-state="active" aria-pressed="false">Open &amp; Verifying</button>
+    <button type="button" class="filter-chip" data-filter-state="closed" aria-pressed="false">Case Closed</button>
+  </div>
+  <p id="filter-live-status" class="sr-only" aria-live="polite"></p>
+
   <div class="cards-grid fade-stagger">
     {% for item in found_items %}
     {% set state_val = item.workflow_state.value %}
@@ -79,7 +125,7 @@
     {% else %}
       {% set stamp_label = "REPORTED" %}
     {% endif %}
-    <article class="paper-card case-folder" data-case-tab="CASE #{{ item.id[:6] }}">
+    <article class="paper-card case-folder" data-case-tab="CASE #{{ item.id[:6] }}" data-case-status="{{ stamp_label }}">
       <div class="stamp-row">
         <span class="stamp stamp-found">FOUND</span>
         <span class="stamp {% if stamp_label == 'CLOSED' %}stamp-closed{% else %}stamp-neutral{% endif %}">
@@ -89,6 +135,18 @@
 
       {% if item.image_url %}
       <img class="item-thumb" src="{{ item.image_url }}" alt="{{ item.attributes.ai_alt_text }}" loading="lazy">
+      {% else %}
+      <div class="case-visual-banner" aria-hidden="true">
+        {% if item.attributes.category.value == "electronics" %}
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+        {% elif item.attributes.category.value == "wallet_bag" %}
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        {% elif item.attributes.category.value == "keys" %}
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+        {% else %}
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        {% endif %}
+      </div>
       {% endif %}
 
       <h3><a href="/items/{{ item.id }}">{{ item.title }}</a></h3>
