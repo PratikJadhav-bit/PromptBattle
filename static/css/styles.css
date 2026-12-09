@@ -1,32 +1,33 @@
 /* ==========================================================================
-   FindIt Detective — "Detective Noir, Modern Edition" (WCAG 2.1 AA)
+   FindIt Detective — White & Pink Mixture Edition (WCAG 2.1 AA)
    ========================================================================== */
 
 :root {
-  /* Core Noir Desk Palette */
-  --bg: #0F1115;
-  --bg-elevated: #171B22;
-  --bg-desk-border: #2B313D;
-  --paper: #F4EFE6;
-  --paper-alt: #EAE2D3;
-  --paper-border: #CFC5B4;
-  --paper-tab: #E4DAC8;
+  /* Core White & Pink Mixture Palette */
+  --bg: #FFF5F8;
+  --bg-elevated: #FFFFFF;
+  --bg-desk-border: #F0C4D4;
+  --paper: #FFFFFF;
+  --paper-alt: #FDF0F5;
+  --paper-border: #EAB8CB;
+  --paper-tab: #FCE2EC;
 
   /* Ink & Text (>= 4.5:1 verified) */
-  --text-desk: #F5F2EB;
-  --text-desk-muted: #B6B0A4;
-  --text-paper: #171A21;
-  --text-paper-muted: #4D4942;
+  --text-desk: #2A1520;
+  --text-desk-muted: #6B4254;
+  --text-paper: #2A1520;
+  --text-paper-muted: #6B4254;
 
-  /* Accents */
-  --amber: #F2A93B;
-  --amber-hover: #F7BC5E;
-  --amber-ink: #14120E;
-  --amber-on-paper: #9A5B06;
-  --teal: #3FB8AF;
+  /* Rose-Pink & Semantic Accents */
+  --amber: #C2185B;
+  --amber-hover: #9E1249;
+  --amber-ink: #FFFFFF;
+  --amber-on-paper: #9D174D;
+  --pink-soft: #F472B6;
+  --teal: #0E7C74;
   --teal-on-paper: #0F6C65;
   --teal-bg-paper: #E0F2F0;
-  --crimson: #D9534F;
+  --crimson: #9E2724;
   --crimson-on-paper: #9E2724;
   --crimson-bg-paper: #FCEAE9;
 
@@ -39,40 +40,9 @@
   /* Radii & Shadows */
   --radius-card: 16px;
   --radius-sm: 10px;
-  --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.22);
-  --shadow-lift: 0 18px 36px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.28);
-  --focus-ring: 3px solid #F2A93B;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #E7DFD1;
-    --bg-elevated: #DDD3C1;
-    --bg-desk-border: #BEB29E;
-    --paper: #FAF7F1;
-    --paper-alt: #EFE8DB;
-    --paper-border: #C9BDA8;
-    --paper-tab: #ECE3D3;
-
-    --text-desk: #171A21;
-    --text-desk-muted: #4A463E;
-    --text-paper: #171A21;
-    --text-paper-muted: #4A463E;
-
-    --amber: #F2A93B;
-    --amber-hover: #DE9527;
-    --amber-ink: #14120E;
-    --amber-on-paper: #8E5200;
-    --teal: #0F766E;
-    --teal-on-paper: #0E6962;
-    --teal-bg-paper: #E0F2F0;
-    --crimson: #B02A26;
-    --crimson-on-paper: #9E2724;
-    --crimson-bg-paper: #FCEAE9;
-
-    --shadow-card: 0 8px 20px rgba(23, 26, 33, 0.12), 0 2px 4px rgba(23, 26, 33, 0.08);
-    --shadow-lift: 0 14px 28px rgba(23, 26, 33, 0.18), 0 4px 8px rgba(23, 26, 33, 0.10);
-  }
+  --shadow-card: 0 10px 26px rgba(157, 23, 77, 0.08), 0 2px 6px rgba(42, 21, 32, 0.05);
+  --shadow-lift: 0 16px 34px rgba(157, 23, 77, 0.14), 0 4px 10px rgba(42, 21, 32, 0.08);
+  --focus-ring: 3px solid #9D174D;
 }
 
 *, *::before, *::after {
@@ -89,12 +59,11 @@ body.noir-body {
   font-family: var(--font-sans);
   color: var(--text-desk);
   background-color: var(--bg);
-  /* Subtle CSS paper-grain / noir desk texture without large images */
+  /* Soft white & blush-pink gradient with subtle paper-grain texture */
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
-    radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 0);
-  background-size: 24px 24px;
-  background-position: 0 0, 12px 12px;
+    radial-gradient(rgba(194, 24, 91, 0.05) 1px, transparent 0),
+    linear-gradient(180deg, #FFFFFF 0%, #FFF4F8 45%, #FCE8F0 100%);
+  background-size: 22px 22px, 100% 100%;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -144,7 +113,8 @@ body.noir-body {
 
 /* ---------------- Header & Navigation ---------------- */
 .site-header {
-  background: var(--bg-elevated);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--bg-desk-border);
   position: sticky;
   top: 0;
@@ -172,12 +142,13 @@ body.noir-body {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: var(--amber);
-  color: var(--amber-ink);
+  background: linear-gradient(135deg, #D81B60 0%, #9D174D 100%);
+  color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(194, 24, 91, 0.24);
 }
 
 .brand-text {
@@ -207,7 +178,7 @@ body.noir-body {
   padding: 0.45rem 0.85rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--bg-desk-border);
-  background: var(--bg);
+  background: var(--paper-alt);
   color: var(--text-desk);
   font-weight: 700;
   cursor: pointer;
@@ -237,8 +208,8 @@ body.noir-body {
 }
 
 .nav-link:hover {
-  background: rgba(242, 169, 59, 0.14);
-  color: var(--text-desk);
+  background: #FCE4EE;
+  color: var(--amber-on-paper);
 }
 
 .nav-link[aria-current="page"] {
@@ -252,9 +223,9 @@ body.noir-body {
 }
 
 .site-footer {
-  background: var(--bg-elevated);
+  background: #FFFFFF;
   border-top: 1px solid var(--bg-desk-border);
-  padding: 1.25rem 0 5rem;
+  padding: 1.25rem 0 2rem;
   color: var(--text-desk-muted);
   font-size: 0.9rem;
 }
@@ -291,12 +262,8 @@ h3 {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-weight: 700;
-  color: var(--amber);
-  margin-bottom: 0.45rem;
-}
-
-.paper-card .eyebrow {
   color: var(--amber-on-paper);
+  margin-bottom: 0.45rem;
 }
 
 .muted-desk {
@@ -339,7 +306,7 @@ h3 {
   gap: 1.5rem;
 }
 
-/* ---------------- Warm Paper Case-File Cards ---------------- */
+/* ---------------- White & Pink Case-File Cards ---------------- */
 .paper-card {
   position: relative;
   background: var(--paper);
@@ -348,17 +315,16 @@ h3 {
   border-radius: var(--radius-card);
   padding: 1.45rem;
   box-shadow: var(--shadow-card);
-  /* Subtle ruled-paper / grain gradient */
   background-image: linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.25) 0%,
-    rgba(0, 0, 0, 0.02) 100%
+    #FFFFFF 0%,
+    #FFF9FB 100%
   );
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .paper-card a {
-  color: #0D4B7A;
+  color: var(--amber-on-paper);
   font-weight: 700;
 }
 
@@ -387,14 +353,14 @@ a.btn-desk-outline {
   border-top-left-radius: 4px;
 }
 
-/* Folder tab at top-left */
+/* Blush-pink folder tab */
 .case-folder::before {
   content: attr(data-case-tab);
   position: absolute;
   top: -1.45rem;
   left: -1px;
   background: var(--paper-tab);
-  color: var(--text-paper);
+  color: var(--amber-on-paper);
   border: 1px solid var(--paper-border);
   border-bottom: none;
   border-radius: 10px 10px 0 0;
@@ -412,7 +378,7 @@ a.btn-desk-outline {
 }
 
 .desk-panel {
-  background: var(--bg-elevated);
+  background: linear-gradient(145deg, #FFFFFF 0%, #FFF7FA 100%);
   color: var(--text-desk);
   border: 1px solid var(--bg-desk-border);
   border-radius: var(--radius-card);
@@ -444,7 +410,7 @@ a.btn-desk-outline {
   border: 2px solid currentColor;
   border-radius: 6px;
   transform: rotate(-2deg);
-  background: rgba(255, 255, 255, 0.45);
+  background: #FFFFFF;
 }
 
 .stamp-found {
@@ -454,7 +420,7 @@ a.btn-desk-outline {
 
 .stamp-lost {
   color: var(--amber-on-paper);
-  background: #FFF3DD;
+  background: #FCE4EE;
 }
 
 .stamp-alert {
@@ -514,7 +480,7 @@ a.btn-desk-outline {
 }
 
 .btn-teal {
-  background: #0E7C74;
+  background: var(--teal);
   color: #FFFFFF;
 }
 
@@ -524,25 +490,25 @@ a.btn-desk-outline {
 }
 
 .btn-paper-outline {
-  background: var(--paper);
+  background: #FFFFFF;
   color: var(--text-paper);
   border-color: var(--paper-border);
 }
 
 .btn-paper-outline:hover {
   background: var(--paper-alt);
-  color: var(--text-paper);
+  color: var(--amber-on-paper);
 }
 
 .btn-desk-outline {
-  background: transparent;
+  background: #FFFFFF;
   color: var(--text-desk);
   border-color: var(--bg-desk-border);
 }
 
 .btn-desk-outline:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-desk);
+  background: var(--paper-alt);
+  color: var(--amber-on-paper);
 }
 
 /* ---------------- Hero & Live Counter Strip ---------------- */
@@ -550,6 +516,7 @@ a.btn-desk-outline {
   position: relative;
   overflow: hidden;
   padding: 2rem;
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFF0F6 60%, #FCE4EE 100%);
 }
 
 .hero-lead {
@@ -569,10 +536,11 @@ a.btn-desk-outline {
 }
 
 .counter-box {
-  background: rgba(255, 255, 255, 0.04);
+  background: #FFFFFF;
   border: 1px solid var(--bg-desk-border);
   border-radius: 12px;
   padding: 0.85rem 1rem;
+  box-shadow: 0 4px 12px rgba(194, 24, 91, 0.06);
 }
 
 .counter-val {
@@ -604,7 +572,7 @@ a.btn-desk-outline {
 }
 
 .noir-alert-amber {
-  background: rgba(242, 169, 59, 0.14);
+  background: #FCE4EE;
   border-color: var(--amber);
   color: var(--text-desk);
 }
@@ -623,15 +591,15 @@ a.btn-desk-outline {
 
 /* ---------------- Detective's Note & Gauges ---------------- */
 .detective-note {
-  background: #FFFDF7;
-  color: #24201A;
-  border-left: 4px solid var(--amber-on-paper);
+  background: #FFF6FA;
+  color: var(--text-paper);
+  border-left: 4px solid var(--amber);
   border-radius: 0 12px 12px 0;
   padding: 0.85rem 1.05rem;
   font-family: var(--font-note);
   font-style: italic;
   margin: 0.85rem 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+  box-shadow: 0 2px 6px rgba(194, 24, 91, 0.06);
 }
 
 .detective-note-label {
@@ -661,13 +629,13 @@ a.btn-desk-outline {
 
 .gauge-track {
   fill: none;
-  stroke: var(--paper-alt);
+  stroke: #FCE4EE;
   stroke-width: 10;
 }
 
 .gauge-arc {
   fill: none;
-  stroke: var(--teal-on-paper);
+  stroke: var(--amber);
   stroke-width: 10;
   stroke-linecap: round;
   transform: rotate(-90deg);
@@ -709,13 +677,13 @@ a.btn-desk-outline {
 }
 
 .score-progress::-webkit-progress-value {
-  background: var(--teal-on-paper);
+  background: linear-gradient(90deg, #EC4899 0%, #C2185B 100%);
   border-radius: 999px;
   transition: width 0.6s ease;
 }
 
 .score-progress::-moz-progress-bar {
-  background: var(--teal-on-paper);
+  background: linear-gradient(90deg, #EC4899 0%, #C2185B 100%);
   border-radius: 999px;
 }
 
@@ -756,7 +724,7 @@ a.btn-desk-outline {
   border-radius: 50%;
   background: var(--paper-alt);
   border: 2px solid var(--paper-border);
-  color: var(--text-paper);
+  color: var(--amber-on-paper);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -798,7 +766,7 @@ label {
   border-radius: 10px;
   border: 1.5px solid var(--paper-border);
   background: #FFFFFF;
-  color: #171A21;
+  color: var(--text-paper);
   font-size: 1rem;
   font-family: inherit;
 }
@@ -846,7 +814,7 @@ label {
 .wizard-step-pill.is-active {
   background: var(--amber);
   color: var(--amber-ink);
-  border-color: var(--amber-on-paper);
+  border-color: var(--amber);
 }
 
 .wizard-step-pill.is-done {
@@ -870,8 +838,8 @@ label {
 }
 
 .dropzone.is-dragover {
-  border-color: var(--amber-on-paper);
-  background: #FFF3DD;
+  border-color: var(--amber);
+  background: #FCE4EE;
 }
 
 .preview-img {
@@ -907,7 +875,8 @@ label {
 }
 
 .preset-btn:hover {
-  border-color: var(--amber-on-paper);
+  border-color: var(--amber);
+  background: #FCE4EE;
 }
 
 /* ---------------- Interrogation Attempts Dots ---------------- */
@@ -952,7 +921,7 @@ label {
 .skeleton-line {
   height: 12px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #D8CEBC 25%, #EDE6D9 50%, #D8CEBC 75%);
+  background: linear-gradient(90deg, #F7DCE6 25%, #FFF2F7 50%, #F7DCE6 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite linear;
   margin-bottom: 0.55rem;
@@ -987,7 +956,7 @@ label {
 }
 
 .confetti-piece:nth-child(2n) { background: var(--teal-on-paper); animation-delay: 0.1s; }
-.confetti-piece:nth-child(3n) { background: var(--crimson-on-paper); animation-delay: 0.2s; }
+.confetti-piece:nth-child(3n) { background: var(--pink-soft); animation-delay: 0.2s; }
 
 @keyframes confetti-pop {
   0% { transform: translateY(-16px) rotate(0deg); opacity: 0; }
@@ -1065,9 +1034,9 @@ th {
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
-  background: var(--paper);
+  background: #FFFFFF;
   color: var(--text-paper);
-  border: 2px solid var(--amber-on-paper);
+  border: 2px solid var(--amber);
   border-radius: 12px;
   padding: 0.8rem 1rem;
   box-shadow: var(--shadow-lift);
@@ -1124,7 +1093,7 @@ th {
     left: 0;
     right: 0;
     bottom: 0;
-    background: var(--bg-elevated);
+    background: #FFFFFF;
     border-top: 1px solid var(--bg-desk-border);
     z-index: 200;
   }
